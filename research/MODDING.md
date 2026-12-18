@@ -1,5 +1,27 @@
 # Research and implementation notes
 
+## Kage vs Sumi
+
+The [song guide](https://funkincrew.github.io/funkin-modding-docs/02-custom-songs-and-custom-levels/02-02-adding-the-custom-song.html) and [level guide](https://funkincrew.github.io/funkin-modding-docs/02-custom-songs-and-custom-levels/02-03-adding-a-custom-level.html) describe how the game indexes songs. The separate Polymod ID `kage-sumi` registers song and level `kage`. Character `sumi-fox` and stage `last-stop` have their own files. The existing ENERGIZE install remains independent. Both variations read the same audio. FNF can report that it found no separate vocal tracks because the supplied mix already contains vocals.
+
+The [character guide](https://funkincrew.github.io/funkin-modding-docs/03-custom-characters/03-02-creating-a-character.html) informs the Sparrow atlas and animation names. The six drawings share a foot baseline. Idle and dance animations reuse the relaxed poses. Each singing direction has a distinct illustration. The [stage guide](https://funkincrew.github.io/funkin-modding-docs/04-custom-stages/04-01-creating-a-stage.html) describes prop names, z-order and camera coordinates. The stage script uses the song clock for the eclipse, leaves and train. All effects stay below the singers. The script never handles input.
+
+### Timing and verification
+
+The two opening kicks occupy one beat. The first full bar begins at 438.689 ms. Cross-correlation between repeated phrases 160 beats apart gives 136.77109 BPM. Chart timestamps use 136.771 BPM from time zero. The first three drops use a sixteenth-note fill on steps 10, 11 and 12 on Hard. The later kick pattern emphasizes steps 6, 10 and 14. Brief gaps follow the breaks in the recording.
+
+Estimated drum, bass, other and vocal stems helped identify the patterns during authoring. The score is written by hand and builds without the stems. The validator compares the source and Ogg after decoding and checks distinct player timestamps against positive spectral changes in the Ogg. It searches within 33 ms and requires a peak above the fixed threshold. The reported distances measure proximity to those peaks. They cannot establish perceived alignment on a particular keyboard or audio device. The shipped files passed the checks in [the report](../analysis/kage-validation.json).
+
+### Repeating drums and scene changes in 1.1
+
+The original chart rotated directions every bar and varied the doubles across repeated drum loops. The revision uses identical rows for bars 8–15, 20–27 and 36–43, counting the first full bar as zero. The recurring drum attacks land at sixteenths 0, 4, 8, 10, 11, 12 and 14. Removing the quieter subdivisions at 2 and 6 gives the main kicks space. The second rhythm uses 0, 4, 6, 8, 10, 12 and 14. The last uses 0, 4, 8, 11 and 14, with 14 omitted in bar 68 where the response cuts out.
+
+The validator compares both singers' complete bar patterns, including the direction of each note, hold length and simultaneous keys, on all five difficulties. It separately checks the drop timing in the packaged Nightmare chart against the audio. The [before and after figures](../analysis/kage-playtest.json) reflect changes in which attacks are charted. The audio and global offset are unchanged.
+
+Each Nightmare double inside a drop supplies a 165 ms backdrop movement in `data/kage-drops.json`. Scene changes use a subset of those attacks and always leave at least one beat between changes. All five costumes use the same frame order, anchor and frame dimensions as Sumi. The original opponent continues to process note hits. The active costume reads the opponent's frame index, so a change of costume can happen mid-animation. Turning off Flashing Lights holds one scene per drop and removes the backdrop impulse.
+
+The following implementation history applies to ENERGIZE.
+
 ## Engine identification
 
 The user's supplied `CHANGELOG.md` and the running game identify version **0.8.4**. This is the official V-Slice engine with Polymod support. Psych Engine Lua or legacy section-based charts would not be suitable here.

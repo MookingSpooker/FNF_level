@@ -1,0 +1,1095 @@
+{
+  "version": "1.0.1",
+  "name": "Last Stop",
+  "cameraZoom": 0.8,
+  "props": [
+    {
+      "name": "station",
+      "assetPath": "stages/last-stop",
+      "position": [
+        -245,
+        -201
+      ],
+      "scale": [
+        1.23,
+        1.23
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 0,
+      "alpha": 1
+    },
+    {
+      "name": "scene1",
+      "assetPath": "stages/kage-neon",
+      "position": [
+        -245,
+        -201
+      ],
+      "scale": [
+        1.23,
+        1.23
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 0,
+      "alpha": 0
+    },
+    {
+      "name": "outfit1",
+      "assetPath": "characters/sumi-neon",
+      "position": [
+        5,
+        332
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "scene2",
+      "assetPath": "stages/kage-tide",
+      "position": [
+        -245,
+        -201
+      ],
+      "scale": [
+        1.23,
+        1.23
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 0,
+      "alpha": 0
+    },
+    {
+      "name": "outfit2",
+      "assetPath": "characters/sumi-tide",
+      "position": [
+        5,
+        332
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "scene3",
+      "assetPath": "stages/kage-grove",
+      "position": [
+        -245,
+        -201
+      ],
+      "scale": [
+        1.23,
+        1.23
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 0,
+      "alpha": 0
+    },
+    {
+      "name": "outfit3",
+      "assetPath": "characters/sumi-grove",
+      "position": [
+        5,
+        332
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "scene4",
+      "assetPath": "stages/kage-frost",
+      "position": [
+        -245,
+        -201
+      ],
+      "scale": [
+        1.23,
+        1.23
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 0,
+      "alpha": 0
+    },
+    {
+      "name": "outfit4",
+      "assetPath": "characters/sumi-frost",
+      "position": [
+        5,
+        332
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "scene5",
+      "assetPath": "stages/kage-ember",
+      "position": [
+        -245,
+        -201
+      ],
+      "scale": [
+        1.23,
+        1.23
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 0,
+      "alpha": 0
+    },
+    {
+      "name": "outfit5",
+      "assetPath": "characters/sumi-ember",
+      "position": [
+        5,
+        332
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "dusk",
+      "assetPath": "#16122E",
+      "position": [
+        -245,
+        -201
+      ],
+      "scale": [
+        1890,
+        1260
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 1,
+      "alpha": 0.09
+    },
+    {
+      "name": "moon",
+      "assetPath": "stages/last-stop-fx/eclipse",
+      "position": [
+        517,
+        91
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 2,
+      "alpha": 0
+    },
+    {
+      "name": "train",
+      "assetPath": "stages/last-stop-fx/train",
+      "position": [
+        -800,
+        477
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 3,
+      "alpha": 1
+    },
+    {
+      "name": "leftShadow",
+      "assetPath": "stages/last-stop-fx/shadow",
+      "position": [
+        95,
+        834
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 4,
+      "alpha": 1
+    },
+    {
+      "name": "centerShadow",
+      "assetPath": "stages/last-stop-fx/shadow",
+      "position": [
+        493,
+        768
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 4,
+      "alpha": 1
+    },
+    {
+      "name": "rightShadow",
+      "assetPath": "stages/last-stop-fx/shadow",
+      "position": [
+        916,
+        841
+      ],
+      "scale": [
+        0.85,
+        0.85
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 4,
+      "alpha": 1
+    },
+    {
+      "name": "cabinet",
+      "assetPath": "stages/last-stop-fx/cabinet",
+      "position": [
+        408,
+        498
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 98,
+      "alpha": 1
+    },
+    {
+      "name": "leds",
+      "assetPath": "stages/last-stop-fx/leds",
+      "position": [
+        408,
+        498
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 99,
+      "alpha": 1
+    },
+    {
+      "name": "player0",
+      "assetPath": "characters/kage-bf-station",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "dancer0",
+      "assetPath": "characters/kage-gf-station",
+      "position": [
+        460.0,
+        206.8
+      ],
+      "scale": [
+        0.8,
+        0.8
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 101,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "player1",
+      "assetPath": "characters/kage-bf-neon",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "dancer1",
+      "assetPath": "characters/kage-gf-neon",
+      "position": [
+        460.0,
+        206.8
+      ],
+      "scale": [
+        0.8,
+        0.8
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 101,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "player2",
+      "assetPath": "characters/kage-bf-tide",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "dancer2",
+      "assetPath": "characters/kage-gf-tide",
+      "position": [
+        460.0,
+        206.8
+      ],
+      "scale": [
+        0.8,
+        0.8
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 101,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "player3",
+      "assetPath": "characters/kage-bf-grove",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "dancer3",
+      "assetPath": "characters/kage-gf-grove",
+      "position": [
+        460.0,
+        206.8
+      ],
+      "scale": [
+        0.8,
+        0.8
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 101,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "player4",
+      "assetPath": "characters/kage-bf-frost",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "dancer4",
+      "assetPath": "characters/kage-gf-frost",
+      "position": [
+        460.0,
+        206.8
+      ],
+      "scale": [
+        0.8,
+        0.8
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 101,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "player5",
+      "assetPath": "characters/kage-bf-ember",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "dancer5",
+      "assetPath": "characters/kage-gf-ember",
+      "position": [
+        460.0,
+        206.8
+      ],
+      "scale": [
+        0.8,
+        0.8
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 101,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "maple0",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.32,
+        0.32
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple1",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.435,
+        0.435
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple2",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.55,
+        0.55
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple3",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.665,
+        0.665
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple4",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.78,
+        0.78
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple5",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.32,
+        0.32
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple6",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.435,
+        0.435
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple7",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.55,
+        0.55
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple8",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.665,
+        0.665
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple9",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.78,
+        0.78
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple10",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.32,
+        0.32
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple11",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.435,
+        0.435
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple12",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.55,
+        0.55
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple13",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.665,
+        0.665
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple14",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.78,
+        0.78
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple15",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.32,
+        0.32
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple16",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.435,
+        0.435
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    },
+    {
+      "name": "maple17",
+      "assetPath": "stages/last-stop-fx/maple",
+      "position": [
+        -400,
+        -200
+      ],
+      "scale": [
+        0.55,
+        0.55
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 5,
+      "alpha": 1
+    }
+  ],
+  "characters": {
+    "bf": {
+      "zIndex": 300,
+      "position": [
+        1095,
+        878
+      ],
+      "cameraOffsets": [
+        -210,
+        -70
+      ]
+    },
+    "dad": {
+      "zIndex": 200,
+      "position": [
+        305,
+        880
+      ],
+      "cameraOffsets": [
+        210,
+        -40
+      ]
+    },
+    "gf": {
+      "zIndex": 100,
+      "position": [
+        700,
+        798
+      ],
+      "cameraOffsets": [
+        0,
+        0
+      ],
+      "scale": 0.85
+    }
+  }
+}

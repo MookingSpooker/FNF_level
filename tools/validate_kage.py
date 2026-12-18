@@ -1,0 +1,258 @@
+"""Audit shipped files, note spacing and acoustic timing, independently of chart generation."""
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import subprocess
+import xml.etree.ElementTree as ET
+import zipfile
+
+import numpy as np
+from PIL import Image
+from scipy.signal import find_peaks, correlate
+
+from build_kage import ROOT, MOD, OGG, SOURCE, SONG, DIST
+
+RATE = 44100
+LEVELS = ("easy", "normal", "hard", "erect", "nightmare")
+
+
+def read(path):
+    return json.loads((MOD / path).read_text(encoding="utf-8"))
+
+
+def decode(path):
+    return np.frombuffer(subprocess.check_output([
+        "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ac", "1",
+        "-ar", str(RATE), "-f", "f32le", "-"
+    ]), dtype="<f4")
+
+
+def audio_checks(source):
+    ref, mix = decode(source), decode(OGG)
+    assert len(ref) == len(mix), "Audio length changed"
+    similarity = float(np.corrcoef(ref, mix)[0, 1])
+    assert similarity > .995
+    # Compare identical five-second phrases 40 bars apart. This estimate
+    # involves neither metadata time changes nor generated note times.
+    start = RATE * 8
+    later = RATE * 78
+    window = RATE * 5
+    corr = correlate(ref[later:later + window + RATE], ref[start:start + window], mode="valid")
+    period = (later + int(corr.argmax()) - start) / RATE / 160
+    return {"samples": len(ref), "rate_hz": RATE, "duration_ms": len(ref) / RATE * 1000,
+            "mono_correlation": round(similarity, 7), "measured_bpm": round(60 / period, 5)}, mix
+
+
+def onset_errors(mix, times):
+    # Positive spectral change in a ~23 ms window, every 2 ms. Use
+    # the strongest distinct attack within 33 ms of each authored hit.
+    x = np.lib.stride_tricks.sliding_window_view(np.pad(mix[::2], 256), 512)[::44]
+    spectrum = np.sqrt(abs(np.fft.rfft(x * np.hanning(512))))
+    flux = np.maximum(0, spectrum[2:] - spectrum[:-2]).sum(axis=1)
+    peaks = find_peaks(flux, distance=14, height=24)[0]
+    attacks = (peaks + 1) * 88000 / RATE + 3
+    errors = []
+    for t in sorted(times):
+        nearby = np.flatnonzero(abs(attacks - t) <= 33)
+        assert len(nearby), f"No mix attack near {t} ms"
+        best = nearby[np.argmax(flux[peaks[nearby]])]
+        errors.append(abs(attacks[best] - t))
+    return dict(zip(("median", "p95", "max"), np.round(np.percentile(errors, [50, 95, 100]), 2).tolist()))
+
+
+def check_cast(props):
+    images = MOD / "images"
+    assert props["cabinet"]["position"] == props["leds"]["position"] == [408, 498]
+    for name in ("cabinet", "leds"):
+        assert Image.open(images / (props[name]["assetPath"] + ".png")).size == (584, 300)
+    for i, theme in enumerate(("station", "neon", "tide", "grove", "frost", "ember")):
+        for prefix, role, z in [("player", "bf", 301), ("dancer", "gf", 101)]:
+            p = props[f"{prefix}{i}"]
+            path = images / p["assetPath"]
+            assert path.stem == f"kage-{role}-{theme}"
+            assert p["zIndex"] == z and p["alpha"] == 0
+            assert p["animType"] == "sparrow" and p["animations"][0]["prefix"] == "pose"
+            assert p["position"] == props[prefix + "0"]["position"]
+            atlas = ET.parse(path.with_suffix(".xml")).getroot()
+            assert atlas.get("imagePath") == path.name + ".png"
+            assert [f.get("name") for f in atlas] == [f"pose{j:04d}" for j in range(6)]
+            with Image.open(path.with_suffix(".png")) as sprite:
+                assert sprite.mode == "RGBA" and sprite.size == (1536, 1024)
+                ink = np.asarray(sprite.getchannel("A")) > 128
+            seen = np.zeros_like(ink)
+            for f in atlas:
+                x, y, w, h = [int(f.get(k)) for k in ("x", "y", "width", "height")]
+                dx, dy = -int(f.get("frameX")), -int(f.get("frameY"))
+                assert 0 <= dx <= int(f.get("frameWidth")) - w
+                assert 0 <= dy <= int(f.get("frameHeight")) - h
+                cell = ink[y:y+h, x:x+w]
+                assert cell.shape == (h, w) and cell.sum() > 90000
+                assert not cell[[0, -1], :].any() and not cell[:, [0, -1]].any()
+                assert not seen[y:y+h, x:x+w].any()
+                seen[y:y+h, x:x+w] = True
+                X, Y = p["position"]
+                scale = p["scale"][0]
+                assert X + 300 * scale == (1095 if role == "bf" else 700)
+                if role == "bf":
+                    sole = np.where(cell.any(axis=1))[0][-1] + 1
+                    assert abs(Y + (dy + sole) * scale - 878) <= 1
+                else:
+                    assert Y + (dy + 361) * scale == 514
+            assert not ink[~seen].any()
+
+
+def assets():
+    level = read("data/levels/kage.json")
+    assert level["visible"] and level["songs"] == ["kage"]
+    assert (MOD / "images" / (level["titleAsset"] + ".png")).is_file()
+    stage = read("data/stages/last-stop.json")
+    assert set(stage["characters"]) == {"bf", "gf", "dad"}
+    props = {p["name"]: p for p in stage["props"]}
+    check_cast(props)
+    for prop in stage["props"]:
+        if prop["name"].startswith("outfit"):
+            assert prop["zIndex"] == 201 and prop["alpha"] == 0
+        elif not prop["name"].startswith(("player", "dancer")):
+            assert prop["zIndex"] < 100
+        if not prop["assetPath"].startswith("#"):
+            assert (MOD / "images" / (prop["assetPath"] + ".png")).is_file()
+    assert (MOD / "scripts/stages/last-stop.hxc").is_file()
+    character = read("data/characters/sumi-fox.json")
+    path = MOD / "images" / character["assetPath"]
+    atlas = ET.parse(path.with_suffix(".xml")).getroot()
+    image = Image.open(path.with_suffix(".png"))
+    assert image.mode == "RGBA" and image.getchannel("A").getextrema()[0] == 0
+    assert atlas.get("imagePath") == path.name + ".png"
+    for i, theme in enumerate(["neon", "tide", "grove", "frost", "ember"], 1):
+        skin = MOD / "images" / props[f"outfit{i}"]["assetPath"]
+        bg = MOD / "images" / props[f"scene{i}"]["assetPath"]
+        assert skin.stem == f"sumi-{theme}" and bg.stem == f"kage-{theme}"
+        assert Image.open(bg.with_suffix(".png")).size == (1536, 1024)
+        costume = ET.parse(skin.with_suffix(".xml")).getroot()
+        assert costume.get("imagePath") == skin.name + ".png"
+        assert [f.attrib for f in costume] == [f.attrib for f in atlas]
+        sprite = Image.open(skin.with_suffix(".png"))
+        assert sprite.mode == "RGBA" and sprite.size == image.size
+        # All six drawings must be isolated inside their rectangles.
+        alpha = np.asarray(sprite.getchannel("A"))
+        for frame in costume:
+            x, y, w, h = [int(frame.get(k)) for k in ("x", "y", "width", "height")]
+            cell = alpha[y:y+h, x:x+w]
+            assert (cell > 128).sum() > 35000
+            assert max(cell[[0, -1], :].max(), cell[:, [0, -1]].max()) < 128
+    for frame in atlas:
+        for axis, pos in (("Width", "x"), ("Height", "y")):
+            size = int(frame.get(axis.lower()))
+            offset = -int(frame.get("frame" + pos.upper()))
+            assert 0 <= offset <= int(frame.get("frame" + axis)) - size
+            assert 0 <= int(frame.get(pos)) <= getattr(image, axis.lower()) - size
+    for animation in character["animations"]:
+        assert any(f.get("name").startswith(animation["prefix"]) for f in atlas)
+    assert Image.open(MOD / "images/icons/icon-sumi-fox.png").size == (300, 150)
+    assert Image.open(MOD / "images/freeplay/icons/sumi-foxpixel.png").size == (32, 32)
+
+
+def check_repeats(notes, bpm):
+    bars = [[] for _ in range(70)]
+    for note in notes:
+        bar, step = divmod(round(note["t"] * bpm / 15000) - 4, 16)
+        if bar >= 0:
+            bars[bar].append((step, note["d"], note.get("l", 0)))
+    for group in [(*range(4, 8), *range(44, 51)),
+                  (*range(8, 16), *range(20, 28), *range(36, 44)),
+                  range(28, 32), range(32, 35), range(52, 60), range(61, 68)]:
+        for bar in group:
+            assert bars[bar] == bars[group[0]], f"Pattern drift at bar {bar}"
+    assert bars[68] == [hit for hit in bars[61] if hit[0] < 14]
+
+
+def check_drops(counts, bpm):
+    timeline = read("data/kage-drops.json")
+    drops = timeline["drops"]
+    assert timeline["bpm"] == bpm and len(drops) == 5
+    inside = set()
+    for i, (start, drop) in enumerate(zip((8, 20, 36, 52, 61), drops)):
+        def ms(bar, step=0):
+            return round((4 + bar * 16 + step) * 15000 / bpm, 3)
+        assert (drop["start"], drop["end"]) == (ms(start), ms(start + 8))
+        assert drop["primary"] == i + 1 and drop["answer"] == (i + 1) % 5 + 1
+        assert drop["cuts"][0] == drop["start"] and set(drop["cuts"]) <= set(drop["hits"])
+        assert min(np.diff(drop["cuts"])) >= 60000 / bpm - .001
+        times = {t for t in counts if drop["start"] <= t < drop["end"]}
+        assert sorted(t for t in times if counts[t] == 2) == drop["hits"]
+        for bar in range(start, start + 8):
+            steps = (0, 4, 8, 10, 11, 12, 14) if i < 3 else (
+                (0, 4, 6, 8, 10, 12, 14) if i == 3 else (0, 4, 8, 11, 14))
+            assert {t for t in times if ms(bar) <= t < ms(bar + 1)} == {
+                ms(bar, s) for s in steps if not (bar == 68 and s == 14)}
+        inside.update(times)
+    return inside
+
+
+def validate(source, game):
+    assets()
+    audio, mix = audio_checks(source)
+    report = {"audio": audio, "difficulties": {}}
+    previous = set()
+    for suffix, levels in [("", LEVELS[:3]), ("-erect", LEVELS[3:])]:
+        chart = read(SONG / f"kage-chart{suffix}.json")
+        meta = read(SONG / f"kage-metadata{suffix}.json")
+        play = meta["playData"]
+        cast = play["characters"]
+        assert cast["player"] == "bf" and cast["girlfriend"] == "gf"
+        assert play["stage"] == "last-stop" and cast["opponent"] == "sumi-fox"
+        assert not cast["playerVocals"] and not cast["opponentVocals"]
+        assert play["songVariations"] == ([] if suffix else ["erect"])
+        assert not suffix or cast["instrumental"] == ""
+        assert set(chart["notes"]) == set(chart["scrollSpeed"]) == set(play["difficulties"]) == set(levels)
+        bpm = meta["timeChanges"][0]["bpm"]
+        assert abs(bpm - audio["measured_bpm"]) < .002 and meta["offsets"]["instrumental"] == 0
+        for level in levels:
+            notes = chart["notes"][level]
+            check_repeats(notes, bpm)
+            assert notes == sorted(notes, key=lambda n: (n["t"], n["d"]))
+            last = [-1000] * 8
+            for n in notes:
+                t, lane, length = n["t"], n["d"], n.get("l", 0)
+                assert 0 <= lane < 8 and t >= 0 and length >= 0 and t + length < audio["duration_ms"]
+                assert t - last[lane] >= 200, (level, n)
+                last[lane] = t + length
+                assert abs(t - round(t * bpm / 15000) * 15000 / bpm) < .001
+            player = {(n["t"], n["d"], n.get("l", 0)) for n in notes if n["d"] < 4}
+            assert previous < player, level
+            previous = player
+            counts = Counter(t for t, d, length in player)
+            assert max(counts.values()) <= (1 if level in LEVELS[:2] else 2)
+            assert min(np.diff(sorted(counts))) >= (200 if level in LEVELS[:2] else 100)
+            report["difficulties"][level] = {
+                "player": len(player), "opponent": len(notes) - len(player),
+                "doubles": len(player) - len(counts), "holds": sum(l > 0 for t, d, l in player),
+                "speed": chart["scrollSpeed"][level]
+            }
+    report["distinct_player_times"] = len(counts)
+    drop_times = check_drops(counts, bpm)
+    report["drop_player_times"] = len(drop_times)
+    report["drop_absolute_onset_error_ms"] = onset_errors(mix, drop_times)
+    report["player_absolute_onset_error_ms"] = onset_errors(mix, set(counts))
+    with zipfile.ZipFile(DIST / "kage-mod.zip") as archive:
+        for path in MOD.rglob("*"):
+            if path.is_file():
+                assert archive.read(path.relative_to(MOD.parent).as_posix()) == path.read_bytes()
+                if game:
+                    assert (game / "mods" / path.relative_to(MOD.parent)).read_bytes() == path.read_bytes()
+    with zipfile.ZipFile(DIST / "kage.fnfc") as archive:
+        assert json.loads(archive.read("manifest.json"))["songId"] == "kage"
+        for path in [OGG, *SONG.glob("*.json")]:
+            assert archive.read(path.name) == path.read_bytes()
+    result = json.dumps(report, indent=2)
+    (ROOT / "analysis/kage-validation.json").write_text(result + "\n", encoding="utf-8")
+    print(result)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--game", type=Path, help="Also compare every installed Kage file.")
+    args = parser.parse_args()
+    validate(args.source, args.game)

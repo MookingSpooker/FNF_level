@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="kage-bf-neon.png">
+  <SubTexture name="pose0000" x="44" y="0" width="440" height="512" frameX="-83" frameY="-40" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0001" x="484" y="0" width="520" height="512" frameX="-67" frameY="-41" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0002" x="1040" y="0" width="450" height="512" frameX="-75" frameY="-40" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0003" x="44" y="512" width="440" height="512" frameX="-112" frameY="-30" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0004" x="484" y="512" width="520" height="512" frameX="-19" frameY="-32" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0005" x="1040" y="512" width="450" height="512" frameX="-65" frameY="-29" frameWidth="600" frameHeight="560" />
+</TextureAtlas>

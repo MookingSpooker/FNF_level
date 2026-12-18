@@ -1,0 +1,72 @@
+{
+  "version": "1.0.0",
+  "name": "Sumi",
+  "renderType": "sparrow",
+  "assetPath": "characters/sumi-fox",
+  "scale": 1,
+  "singTime": 3,
+  "danceEvery": 1,
+  "startingAnimation": "idle",
+  "isPixel": false,
+  "healthIcon": {
+    "id": "sumi-fox"
+  },
+  "offsets": [
+    0,
+    0
+  ],
+  "cameraOffsets": [
+    0,
+    -30
+  ],
+  "animations": [
+    {
+      "name": "idle",
+      "prefix": "idle",
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "danceLeft",
+      "prefix": "idle",
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "danceRight",
+      "prefix": "peace",
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "cheer",
+      "prefix": "peace",
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singLEFT",
+      "prefix": "left",
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singDOWN",
+      "prefix": "down",
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singUP",
+      "prefix": "up",
+      "frameRate": 24,
+      "looped": false
+    },
+    {
+      "name": "singRIGHT",
+      "prefix": "right",
+      "frameRate": 24,
+      "looped": false
+    }
+  ]
+}

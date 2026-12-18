@@ -1,0 +1,18 @@
+{
+  "id": "kage-sumi",
+  "title": "KAGE: VS SUMI",
+  "api_version": "0.8.4",
+  "mod_version": "1.2.0",
+  "description": "Boyfriend, Girlfriend and Sumi change outfits together across six scenes in Kage by gunbaou.",
+  "contributors": [
+    {
+      "name": "gunbaou",
+      "role": "Music"
+    },
+    {
+      "name": "Leane + Codex",
+      "role": "Level design, chart, artwork and integration"
+    }
+  ],
+  "license": "See CREDITS.md"
+}

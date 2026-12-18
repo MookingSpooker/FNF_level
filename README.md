@@ -1,3 +1,60 @@
+# Friday Night Funkin’ levels
+
+Both mods run side by side in the supplied Windows build of FNF 0.8.4. Restart any game session that predates installation. Both launchers open the game menu.
+
+| Launcher | Freeplay | Story Mode |
+| --- | --- | --- |
+| [Launch KAGE.cmd](Launch%20KAGE.cmd) | Kage | KAGE: VS SUMI |
+| [Launch ENERGIZE.cmd](Launch%20ENERGIZE.cmd) | Energize | ENERGIZE: VS VOLT |
+
+## KAGE vs Sumi · 1.2
+
+Face Sumi, a fox-masked MC, at Last Stop. Boyfriend, Girlfriend and Sumi change outfits together on every scene cut. Look for Boyfriend’s cap emblem and Girlfriend’s tiny fox mask. The speaker rings change color with each outfit and pulse on the beat.
+
+Each drop opens in its own setting. Cuts alternate between two settings, starting roughly every two beats and accelerating to at most one per beat. Drum accents shake only the backdrop. Between drops, the trio returns to the sunset station in matching streetwear.
+
+**For reduced motion**, turn off Flashing Lights in FNF. Each drop keeps its opening setting and outfits for the whole section. The backdrop stays still and the speaker lights hold steady.
+
+**Start on Normal** for the main rhythm on single keys. Hard adds short rolls and two-key accents. Erect and Nightmare build on Hard with more chords.
+
+| Difficulty | Player notes | Doubles | Scroll speed |
+| --- | ---: | ---: | ---: |
+| Easy | 275 | 0 | 1.5 |
+| Normal | 376 | 0 | 2 |
+| Hard | 496 | 42 | 2.45 |
+| Erect | 590 | 136 | 2.75 |
+| Nightmare | 687 | 233 | 3.05 |
+
+The full 123.275-second recording of **kage by gunbaou** plays once through `Inst.ogg`. The vocals are part of the recording, so a miss cannot mute them separately. Two pickup kicks lead into 70 bars at 136.771 BPM.
+
+| Start | Setting and outfit | Nightmare rhythm |
+| --- | --- | --- |
+| 14.48 s | Neon rooftop and racing jacket | Four kicks, short drum roll and snare |
+| 35.53 s | Moonlit shrine and wave-patterned haori | Same lanes and doubles as the first drop |
+| 63.61 s | Bamboo grove and golden kimono | Same lanes and doubles again |
+| 91.69 s | Aurora and snow gear | Doubles follow the five syncopated kicks |
+| 107.48 s | Volcanic fortress and samurai armor | The fourth kick lands early, then the final response drops out |
+
+On Nightmare the first three drops repeat the same seven inputs every bar. Play **left+right, down+up, left+right, down, left, down+up, left+right**. The two singles lead straight into the fourth kick.
+
+### Kage files and rebuild
+
+The installable archive is `dist/kage-mod.zip`. Extract its `kage` folder into the game's `mods` directory. Open `dist/kage.fnfc` in the chart editor with the mod installed to use Sumi and Last Stop.
+
+To edit the score, change [the phrase rows](tools/kage_chart.py). Each group of four characters represents one beat. Capitals mark the Normal rhythm and lowercase letters add Hard fills. Regenerating the archive replaces any edits made directly in `dist`.
+
+```powershell
+.\.audio-venv\Scripts\python.exe tools\build_kage.py
+.\.audio-venv\Scripts\python.exe tools\validate_kage.py
+.\tools\Install-Mod.ps1 -Mod kage
+```
+
+The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The installer defaults to ENERGIZE when called without `-Mod`.
+
+See [timing checks](analysis/kage-validation.json), [native tests](analysis/kage-playtest.json), [stage and Sumi art](art/KAGE.md), [Boyfriend and Girlfriend costumes](art/KAGE-CAST.md) and [credits](mods/kage/CREDITS.md).
+
+---
+
 # ENERGIZE: VS VOLT — 1.4
 
 A native Friday Night Funkin’ **0.8.4** level using the supplied **Energize — Tonytonychopper999** recording.

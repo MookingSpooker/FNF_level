@@ -1,0 +1,215 @@
+import flixel.FlxSprite;
+import flixel.math.FlxRect;
+import funkin.Assets;
+import funkin.Paths;
+import haxe.Json;
+import funkin.Conductor;
+import funkin.Preferences;
+import funkin.play.stage.Stage;
+
+class KageLastStopStage extends Stage
+{
+  function new()
+  {
+    super('last-stop');
+  }
+
+  var moon:FlxSprite;
+  var train:FlxSprite;
+  var dusk:FlxSprite;
+  var leaves:Array<FlxSprite> = [];
+  var transit:FlxRect;
+  var timeline:Dynamic;
+  var scenes:Array<FlxSprite> = [];
+  var outfits:Array<FlxSprite> = [];
+  var players:Array<FlxSprite> = [];
+  var dancers:Array<FlxSprite> = [];
+  var leds:FlxSprite;
+  var floorY:Float;
+  var seatY:Float;
+  var lights = [0xff4bffd2, 0xffff49df, 0xff42dfff, 0xffffcd42, 0xffc1a8ff, 0xffff602c];
+  var lastScene:Int = -1;
+
+  override function buildStage()
+  {
+    super.buildStage();
+    timeline = Json.parse(Assets.getText(Paths.json('kage-drops')));
+    scenes = [getNamedProp('station')];
+    outfits = [];
+    players = [];
+    dancers = [];
+    lastScene = -1;
+    leds = getNamedProp('leds');
+    for (i in 0...6)
+    {
+      var player = getNamedProp('player' + i);
+      var dancer = getNamedProp('dancer' + i);
+      player.active = false;
+      dancer.active = false;
+      players.push(player);
+      dancers.push(dancer);
+    }
+    floorY = players[0].y;
+    seatY = dancers[0].y;
+    for (i in 1...6)
+    {
+      scenes.push(getNamedProp('scene' + i));
+      var outfit = getNamedProp('outfit' + i);
+      outfit.active = false;
+      outfits.push(outfit);
+    }
+    moon = getNamedProp('moon');
+    train = getNamedProp('train');
+    dusk = getNamedProp('dusk');
+    transit = new FlxRect(0, 0, 770, 36);
+    leaves = [];
+    for (i in 0...18) leaves.push(getNamedProp('maple' + i));
+    trace('KAGE 1.2 Last Stop ready');
+  }
+
+  // Follow the engine's pose, including held notes and misses. No second
+  // note handler or timer that could get out of step during a costume cut.
+  function playerFrame(name:String):Int
+  {
+    if (name == null) return 0;
+    if (name.indexOf('miss') >= 0 || name == 'scared') return 5;
+    if (name.indexOf('singLEFT') == 0) return 1;
+    if (name.indexOf('singDOWN') == 0) return 2;
+    if (name.indexOf('singUP') == 0) return 3;
+    if (name.indexOf('singRIGHT') == 0) return 4;
+    return 0;
+  }
+
+  function danceFrame(name:String, beat:Float):Int
+  {
+    if (name != null)
+    {
+      if (name == 'cheer' || name.indexOf('combo') == 0) return 4;
+      if (name == 'scared' || name.indexOf('drop') == 0) return 5;
+    }
+    // Alternate head tilts, passing through center on the upbeat.
+    var step = Math.floor(beat * 2) % 8;
+    if (step == 7) return 3;
+    if (step % 2 == 1) return 1;
+    return step % 4;
+  }
+
+  override function onGameOver(event:ScriptEvent):Void
+  {
+    super.onGameOver(event);
+    // FNF takes the original player off the stage for the death animation.
+    var bf = getBoyfriend();
+    if (bf != null) bf.visible = true;
+    for (player in players) player.alpha = 0;
+    lastScene = -1;
+  }
+
+  function showScene(index:Int, beat:Float):Void
+  {
+    var singer = getDad();
+    var bf = getBoyfriend();
+    var gf = getGirlfriend();
+    if (singer == null || bf == null || gf == null) return;
+    bf.visible = false;
+    gf.visible = false;
+    if (lastScene != index)
+    {
+      for (i in 0...scenes.length)
+      {
+        var opacity = i == index ? 1 : 0;
+        scenes[i].alpha = opacity;
+        players[i].alpha = opacity;
+        dancers[i].alpha = opacity;
+      }
+      for (i in 0...outfits.length) outfits[i].alpha = i + 1 == index ? 1 : 0;
+      singer.visible = index == 0;
+      leds.color = lights[index];
+      lastScene = index;
+    }
+    var player = players[index];
+    var dancer = dancers[index];
+    var phase = beat % 1;
+    var lift = Math.sin(phase * Math.PI);
+    player.animation.frameIndex = playerFrame(bf.getCurrentAnimation());
+    dancer.animation.frameIndex = danceFrame(gf.getCurrentAnimation(), beat);
+    player.y = floorY - lift * (player.animation.frameIndex == 0 ? 8 : 3);
+    dancer.y = seatY - lift * 4;
+    leds.alpha = Preferences.flashingLights ? 0.44 + 0.56 * Math.pow(1 - phase, 3) : 0.72;
+    if (index != 0)
+    {
+      var outfit = outfits[index - 1];
+      outfit.x = singer.x;
+      outfit.y = singer.y;
+      outfit.animation.frameIndex = singer.animation.frameIndex;
+    }
+  }
+
+  override function onUpdate(event:UpdateScriptEvent):Void
+  {
+    super.onUpdate(event);
+    if (moon == null || train == null || timeline == null) return;
+    // The opening two kicks take one beat. Derive positions directly from
+    // audio time, including on seeks, restarts and frame rate changes.
+    var time = Math.max(0, Conductor.instance.songPosition);
+    var beat = time * timeline.bpm / 60000;
+    var bar = (beat - 1) / 4;
+    var scene = 0;
+    var age = 1000.0;
+    var direction = 1;
+    var buildup = 0.0;
+    for (drop in timeline.drops)
+    {
+      if (time < drop.start)
+        buildup = Math.max(buildup, 1 - (drop.start - time) / 850);
+      if (time < drop.start || time >= drop.end) continue;
+      scene = drop.primary;
+      // Reduced effects keep one setting per drop, with no shake or flashes.
+      if (Preferences.flashingLights)
+      {
+        var cuts = 0;
+        for (t in drop.cuts) if (t <= time) cuts++;
+        if (cuts % 2 == 0) scene = drop.answer;
+        for (t in drop.hits)
+        {
+          if (t > time) break;
+          age = time - t;
+          direction = -direction;
+        }
+      }
+    }
+    showScene(scene, beat);
+    // Impulse decays in 165 ms. Never move the camera, actors or note lanes.
+    var impact = Math.pow(Math.max(0, 1 - age / 165), 2);
+    var plate = scenes[scene];
+    plate.x = -245 + direction * 7 * impact * Math.cos(age * 0.071);
+    plate.y = -201 + 5 * impact * Math.cos(age * 0.054);
+    dusk.alpha = scene == 0 ? 0.09 + buildup * 0.2 : 0.19 - impact * 0.11;
+    moon.alpha = scene == 0 ? buildup : 0;
+    moon.scale.set(0.94, 0.94);
+
+    // Keep the train on the visible bridge, between the two power poles.
+    var departure = -100.0;
+    for (at in [4, 16, 32, 48, 60]) if (bar >= at) departure = at;
+    var t = (bar - departure) / (departure == 60 ? 1 : 4);
+    train.visible = scene == 0 && t > 0 && t < 1;
+    if (train.visible)
+    {
+      train.x = Math.floor(-645 + 1890 * t);
+      var left = Math.max(0, 125 - train.x);
+      var right = Math.min(770, 1245 - train.x);
+      transit.set(left, 0, Math.max(1, right - left), 36);
+      train.clipRect = transit;
+    }
+
+    for (i in 0...18)
+    {
+      var leaf = leaves[i];
+      var fall = (i * 193 + beat * (23 + i % 5 * 4)) % 970;
+      var sway = Math.sin(i * 2.4 + beat * 0.67);
+      leaf.y = fall - 70;
+      leaf.x = -295 + ((i * 319 + beat * 44 + 75 * sway) % 1950);
+      leaf.angle = i * 75 + beat * (14 + i % 4 * 3);
+      leaf.alpha = (scene == 0 || scene == 3 || scene == 5 ? 0.62 : 0) * Math.min(1, (970 - fall) / 130);
+    }
+  }
+}
