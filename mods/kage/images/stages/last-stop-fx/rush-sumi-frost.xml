@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="rush-sumi-frost.png">
+  <SubTexture name="pose0000" x="26" y="11" width="292" height="344" frameX="-254" frameY="-358" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0001" x="388" y="12" width="289" height="343" frameX="-256" frameY="-359" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0002" x="744" y="70" width="322" height="283" frameX="-239" frameY="-419" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0003" x="1111" y="12" width="307" height="344" frameX="-247" frameY="-358" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0004" x="28" y="373" width="317" height="344" frameX="-242" frameY="-358" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0005" x="392" y="373" width="286" height="344" frameX="-257" frameY="-358" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0006" x="748" y="374" width="296" height="343" frameX="-252" frameY="-359" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0007" x="1113" y="439" width="295" height="281" frameX="-253" frameY="-421" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0008" x="31" y="736" width="258" height="340" frameX="-271" frameY="-362" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0009" x="375" y="735" width="331" height="285" frameX="-235" frameY="-417" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0010" x="739" y="741" width="291" height="334" frameX="-255" frameY="-368" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0011" x="1098" y="741" width="345" height="258" frameX="-228" frameY="-444" frameWidth="800" frameHeight="800" />
+</TextureAtlas>

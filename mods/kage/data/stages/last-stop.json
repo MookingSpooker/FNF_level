@@ -795,7 +795,7 @@
     },
     {
       "name": "clashActor0",
-      "assetPath": "stages/last-stop-fx/clash-sumi",
+      "assetPath": "stages/last-stop-fx/rush-sumi-neon",
       "position": [
         0,
         0
@@ -808,7 +808,7 @@
         1,
         1
       ],
-      "zIndex": 213,
+      "zIndex": 215,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,
@@ -823,7 +823,7 @@
     },
     {
       "name": "clashTrail0",
-      "assetPath": "stages/last-stop-fx/clash-sumi",
+      "assetPath": "stages/last-stop-fx/rush-sumi-neon",
       "position": [
         0,
         0
@@ -851,7 +851,7 @@
     },
     {
       "name": "clashActor1",
-      "assetPath": "stages/last-stop-fx/clash-bf",
+      "assetPath": "stages/last-stop-fx/rush-sumi-tide",
       "position": [
         0,
         0
@@ -864,7 +864,7 @@
         1,
         1
       ],
-      "zIndex": 214,
+      "zIndex": 216,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,
@@ -879,7 +879,7 @@
     },
     {
       "name": "clashTrail1",
-      "assetPath": "stages/last-stop-fx/clash-bf",
+      "assetPath": "stages/last-stop-fx/rush-sumi-tide",
       "position": [
         0,
         0
@@ -893,6 +893,454 @@
         1
       ],
       "zIndex": 179,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor2",
+      "assetPath": "stages/last-stop-fx/rush-sumi-grove",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 217,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail2",
+      "assetPath": "stages/last-stop-fx/rush-sumi-grove",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 180,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor3",
+      "assetPath": "stages/last-stop-fx/rush-sumi-frost",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 218,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail3",
+      "assetPath": "stages/last-stop-fx/rush-sumi-frost",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 181,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor4",
+      "assetPath": "stages/last-stop-fx/rush-sumi-ember",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 219,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail4",
+      "assetPath": "stages/last-stop-fx/rush-sumi-ember",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 182,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor5",
+      "assetPath": "stages/last-stop-fx/rush-bf-neon",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 220,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail5",
+      "assetPath": "stages/last-stop-fx/rush-bf-neon",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 183,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor6",
+      "assetPath": "stages/last-stop-fx/rush-bf-tide",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 221,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail6",
+      "assetPath": "stages/last-stop-fx/rush-bf-tide",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 184,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor7",
+      "assetPath": "stages/last-stop-fx/rush-bf-grove",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 222,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail7",
+      "assetPath": "stages/last-stop-fx/rush-bf-grove",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 185,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor8",
+      "assetPath": "stages/last-stop-fx/rush-bf-frost",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 223,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail8",
+      "assetPath": "stages/last-stop-fx/rush-bf-frost",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 186,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor9",
+      "assetPath": "stages/last-stop-fx/rush-bf-ember",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 224,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail9",
+      "assetPath": "stages/last-stop-fx/rush-bf-ember",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 187,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,

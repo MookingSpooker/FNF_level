@@ -1,7 +1,34 @@
 {
   "engine": "FNF 0.8.4 Windows",
-  "mod": "kage-sumi 1.8.0",
+  "mod": "kage-sumi 2.0.0",
   "fighting_version": {
+    "folder": "dist/Fighting_Version",
+    "mod_files_matched_package": 161,
+    "unchanged_from_1.8": ["charts", "song metadata", "drop cues", "music", "opening cues and audio"],
+    "mode": "Nightmare practice with bot play and downscroll in the separate copy",
+    "log": "analysis/kage-v20-qa-native.log",
+    "completed": true,
+    "observed": [
+      "The opening and full song reached Results. The stage loaded ten outfits for the five settings.",
+      "Boyfriend dashed into the hovering Sumi. The fighters traded punches and landed a simultaneous strike before flying apart.",
+      "The station wipe restored the opening costumes in midair. Both singers returned to their microphones.",
+      "A raised fist during the landing looked like another punch. Changed Boyfriend to a tuck and recovery from the opening.",
+      "The temporary boot module was removed. Normal controls remain enabled in the playable copy."
+    ],
+    "landing_retest": {
+      "start_ms": 104000,
+      "log": "analysis/kage-v20-landing-native.log",
+      "completed": true,
+      "observed": "After the final exchange, both fighters flew apart through the wipe, tucked into the landing and returned to their singing positions. The combo continued from 99 to 100. Nightmare reached Results."
+    },
+    "simulated": {
+      "command": "node tools/test_kage_fight.js",
+      "frames": 32680,
+      "fps": [24, 60, 144],
+      "checks": ["hit ratings", "miss and hold resets", "opponent and cancelled events", "charge at counts 1 through 687", "badge placement for both scroll directions", "full and reduced effects", "hover and active costume selection", "flight, tuck, landing and recovery for every drop", "drop exit and meter cleanup"]
+    }
+  },
+  "fighting_version_1.8": {
     "folder": "dist/Fighting_Version",
     "mod_files_matched_package": 141,
     "unchanged_from_1.7": ["charts", "song metadata", "drop cues", "music", "opening cues and audio"],

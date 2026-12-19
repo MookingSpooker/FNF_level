@@ -83,7 +83,9 @@ class KageLastStopStage extends Stage
   var clashing:Bool = false;
   var fighterX = [305.0, 1095.0];
   var fighterLift = [0.0, 0.0];
-  var relight = [0xffffffff, 0xffffceff, 0xffc7f5ff, 0xffffe7ad, 0xffd5daff, 0xffffb38b];
+  var fighters:Array<FlxSprite> = [];
+  var echoes:Array<FlxSprite> = [];
+  var suitScale:Dynamic;
   var clashStar:FlxSprite;
   var comboGlow:FlxSprite;
   var comboFlare:FlxSprite;
@@ -162,9 +164,16 @@ class KageLastStopStage extends Stage
     duel = Json.parse(Assets.getText(Paths.json('kage-duel')));
     duelActors = collect('duelActor', 8);
     trails = collect('duelTrail', 8);
-    rounds = Json.parse(Assets.getText(Paths.json('kage-fight')));
-    for (aerial in collect('clashActor', 2)) duelActors.push(aerial);
-    for (echoPose in collect('clashTrail', 2)) trails.push(echoPose);
+    var fight = Json.parse(Assets.getText(Paths.json('kage-fight')));
+    rounds = fight.rounds;
+    suitScale = fight.scales;
+    fighters = collect('clashActor',10);
+    echoes = collect('clashTrail',10);
+    for (i in 0...10)
+    {
+      fighters[i].origin.set(400,700);
+      echoes[i].origin.set(400,700);
+    }
     clashStar = getNamedProp('clashStar');
     comboGlow = getNamedProp('clashGlow');
     comboFlare = getNamedProp('clashFlare');
@@ -187,7 +196,7 @@ class KageLastStopStage extends Stage
     otherShadow = getNamedProp('rightShadow');
     playedIntro = false;
     inIntro = false;
-    trace('KAGE 1.8 Fighting Version ready');
+    trace('KAGE 2.0 Fighting Version ready');
   }
 
   // Interrupt only the first countdown of a visit, never a retry or editor preview.
@@ -351,7 +360,7 @@ class KageLastStopStage extends Stage
     var v = key.curve == 'rise' ? 1 - (1 - u) * (1 - u) : (key.curve == 'fall' ? u*u : k);
     var height = key.height + (next.height - key.height) * v;
     var x = key.x + (next.x - key.x) * (arc ? u : k);
-    var slot = key.frame >= 24 ? 8 + side : side * 4 + Math.floor(key.frame / 6);
+    var slot = side * 4 + Math.floor(key.frame / 6);
     var actor = trail ? trails[slot] : duelActors[slot];
     actor.animation.frameIndex = key.frame % 6;
     var scale = side == 0 ? 1.02 : 0.91;
@@ -364,15 +373,9 @@ class KageLastStopStage extends Stage
     actor.angle = key.angle + (next.angle - key.angle) * k + (laugh ? 3.2 * Math.sin(t*14) : Math.sin(t*3.14159));
     if (trail)
     {
-      actor.color = clashing ? (side == 0 ? lights[lastScene] : sky[lastScene]) : (side == 0 ? 0xff52ffe6 : 0xffff6860);
+      actor.color = side == 0 ? 0xff52ffe6 : 0xffff6860;
       actor.alpha = .27;
       return;
-    }
-    if (clashing)
-    {
-      actor.color = relight[lastScene];
-      fighterX[side] = x;
-      fighterLift[side] = height;
     }
     var floor = side == 0 ? shadow : otherShadow;
     floor.x = x - (side == 0 ? 210 : 179);
@@ -653,8 +656,26 @@ class KageLastStopStage extends Stage
   override function onSongEvent(event:SongEventScriptEvent):Void
   {
     super.onSongEvent(event);
-    if (Preferences.flashingLights && Preferences.zoomCamera) return;
     var kind = event.eventData.eventKind;
+    if (Preferences.flashingLights && Preferences.zoomCamera)
+    {
+      // Tighten the existing push-ins on the hand-to-hand exchanges. Keep
+      // the original release, wide shots and final landing at their old zoom.
+      if (kind != 'ZoomCamera' || event.eventCanceled || PlayState.instance == null) return;
+      var at = event.eventData.time;
+      for (drop in timeline.drops)
+      {
+        if (at <= drop.start || at >= drop.end-1450) continue;
+        var target = event.eventData.getFloat('zoom');
+        if (target > .82)
+        {
+          var duration = event.eventData.getFloat('duration')*15/timeline.bpm;
+          PlayState.instance.tweenCameraZoom(target+.084, duration, true, FlxEase.sineInOut);
+          event.cancelEvent();
+        }
+      }
+      return;
+    }
     // Keep the initial centered establishing shot on reduced effects.
     if (event.eventData.time > 0 && (kind == 'ZoomCamera' || kind == 'FocusCamera' || kind == 'SetCameraBop'))
       event.cancelEvent();
@@ -761,7 +782,7 @@ class KageLastStopStage extends Stage
     dropBeat = fromStart;
     // The light leads takeoff and lingers just past touchdown.
     energy = ease((fromStart + 2) / 1.52) * (1 - ease((fromEnd + 0.04) / 1.2));
-    lift = ease((fromStart + 1.68) / 1.68) * (1 - ease((fromEnd + 0.24) / 1.12));
+    lift = fromEnd >= 0 ? 0 : ease((fromStart + 1.68) / 1.68) * (1 - ease((fromEnd + 0.24) / 1.12));
     nod = accent(fromEnd);
     for (t in drop.cuts)
     {
@@ -929,16 +950,98 @@ class KageLastStopStage extends Stage
     leds.alpha = Preferences.flashingLights ? 0.44 + 0.56 * Math.pow(1 - beat % 1, 3) : 0.72;
   }
 
+  // Evaluate motion between samples of the song clock. Full-body drawings
+  // have independent exposures, with the same pose order in all five outfits.
+  function battleCel(track:Dynamic, side:Int, sample:Float, trail:Bool):Void
+  {
+    var f = Math.max(0, Math.min(track.length-1, sample));
+    var n = Math.floor(f);
+    var a = track[n];
+    var b = n+1 < track.length ? track[n+1] : a;
+    var u = f-n;
+    var frame = a[0];
+    var x = a[1]+(b[1]-a[1])*u;
+    var h = a[2]+(b[2]-a[2])*u;
+    var angle = a[3]+(b[3]-a[3])*u;
+    var slot = side*5+lastScene-1;
+    var actor:FlxSprite;
+    if (lastScene == 0)
+    {
+      // The wipe crosses while the two fighters are airborne. Continue
+      // the same arc in the opening's street clothes and land on one knee.
+      var landing = side == 0 ? 4 : 3;
+      var skyPose = side == 0 ? 3 : 2;
+      if (frame == 8) skyPose = side == 0 ? 23 : 16;
+      var poseId = frame == 0 ? (side == 0 ? 0 : 15) : (frame == 7 ? landing : skyPose);
+      var sheet = side*4+Math.floor(poseId/6);
+      actor = duelActors[sheet];
+      actor.animation.frameIndex = poseId%6;
+      actor.origin.set(300,540);
+      var size = side == 0 ? 1.02 : .91;
+      actor.scale.set(size,size);
+      actor.setPosition(x-300,330-h);
+    }
+    else
+    {
+      actor = trail ? echoes[slot] : fighters[slot];
+      actor.animation.frameIndex = frame;
+      var k = suitScale[slot][frame];
+      actor.scale.set(k,k);
+      actor.setPosition(x-400,170-h);
+    }
+    actor.angle = angle;
+    if (trail)
+    {
+      actor.color = side == 0 ? lights[lastScene] : sky[lastScene];
+      actor.alpha = .21;
+      return;
+    }
+    actor.alpha = 1;
+    fighterX[side] = x;
+    fighterLift[side] = h;
+    var floor = side == 0 ? shadow : otherShadow;
+    floor.x = x - (side == 0 ? 210 : 179);
+    floor.alpha = 1 - h/280;
+  }
+
+  function dashLines(track:Dynamic, sample:Float, side:Int):Void
+  {
+    var n = Math.floor(sample);
+    if (n < 3 || n >= track.length) return;
+    var a = track[n-3];
+    var b = track[n];
+    var dx = b[1]-a[1];
+    var dy = a[2]-b[2];
+    var travel = Math.sqrt(dx*dx+dy*dy);
+    if (travel < 40) return;
+    var fade = ease((travel-40)/85);
+    for (i in 0...6)
+    {
+      var line = speedLines[i+side*6];
+      var along = .34-i*.16;
+      var across = (i-2.5)*53/travel;
+      line.x = a[1]-16 + dx*along - dy*across;
+      line.y = 633-a[2] + dy*along + dx*across;
+      line.angle = Math.atan2(dy,dx)*57.29578-90;
+      line.scale.set(.08+.06*(i%2), travel*(.023+i*.002));
+      line.color = i%2 == 0 ? sky[lastScene] : 0xfffff9de;
+      line.alpha = fade*.67;
+    }
+  }
+
+  function clearCels():Void
+  {
+    for (actor in duelActors) actor.alpha = 0;
+    for (actor in fighters) actor.alpha = 0;
+    for (echoPose in echoes) echoPose.alpha = 0;
+    for (line in speedLines) line.alpha = 0;
+  }
+
   function leaveFight():Void
   {
     if (!clashing) return;
     clashing = false;
-    for (actor in duelActors)
-    {
-      actor.alpha = 0;
-      actor.color = 0xffffffff;
-    }
-    for (trail in trails) trail.alpha = 0;
+    clearCels();
     clashStar.alpha = 0;
     strike.alpha = 0;
     wave.alpha = 0;
@@ -958,7 +1061,7 @@ class KageLastStopStage extends Stage
 
   // Only actor art changes during a drop. The native singers keep receiving
   // all notes, and the original scene clock, cuts and camera cues run behind them.
-  function drawFight(round:Dynamic, index:Int, t:Float):Void
+  function drawFight(round:Dynamic, index:Int, t:Float, beat:Float):Void
   {
     var full = Preferences.flashingLights;
     clashing = true;
@@ -968,20 +1071,34 @@ class KageLastStopStage extends Stage
     bodies[index].alpha = 0;
     players[index].alpha = 0;
     releases[index].alpha = 0;
-    for (actor in duelActors) actor.alpha = 0;
-    for (trail in trails) trail.alpha = 0;
-    var n = keyAt(round.hits, t);
+    clearCels();
+    var n = keyAt(round.hits,t);
     var hit = round.hits[n];
     var age = t - hit.t;
-    var next = n+1 < round.hits.length ? round.hits[n+1].t - t : 32 - t;
-    var rush = t > .16 && (age < .31 || next < .22 || age > .47 && n == 0);
-    if (full && rush)
+    var sample = t*round.rate;
+    var finalHit = n == round.hits.length-1;
+    var rush = t < .5;
+    var next = finalHit ? 100 : round.hits[n+1].t - t;
+    var running = rush || age < .24 || next < .17 || finalHit;
+    if (full && running)
     {
-      moveFighter(round.sumi, 0, t-.13, true);
-      moveFighter(round.bf, 1, t-.13, true);
+      dashLines(round.sumi,sample,0);
+      dashLines(round.bf,sample,1);
+      if (index > 0 && t > .08)
+      {
+        if (t > .34) battleCel(round.sumi,0,sample-1.6,true);
+        battleCel(round.bf,1,sample-1.6,true);
+      }
     }
-    moveFighter(round.sumi, 0, t, false);
-    moveFighter(round.bf, 1, t, false);
+    if (t < .25)
+    {
+      // Sumi hangs in the charged hover as Boyfriend launches.
+      hover(index,0,beat,0,0,0);
+      fighterX[0] = 305;
+      fighterLift[0] = rise*lift;
+    }
+    else battleCel(round.sumi,0,sample,false);
+    battleCel(round.bf,1,sample,false);
     // Keep the shadows, Sumi's levitation light and both floor effects
     // attached to the moving fighters instead of their singing positions.
     var dx = fighterX[0] - 305;
@@ -1004,10 +1121,10 @@ class KageLastStopStage extends Stage
     strike.alpha = 0;
     wave.alpha = 0;
     clashStar.alpha = 0;
-    if (!full || age < 0 || age > .38) return;
+    if (!full || n == 0 || age < 0 || age > .38) return;
     var tint = hit.side == 0 ? lights[index] : sky[index];
     var power = hit.side == 0 ? 0 : streakCount/(streakCount+40.0);
-    var size = (hit.side == 2 ? .54 : .36) + .11*power;
+    var size = (finalHit ? .89 : (hit.side == 2 ? .54 : .36)) + .11*power;
     collision(age/.38, hit.x, hit.y, size, tint);
     clashStar.setPosition(hit.x-128, hit.y-128);
     clashStar.color = hit.side == 2 ? 0xfffff8dd : sky[index];
@@ -1144,6 +1261,12 @@ class KageLastStopStage extends Stage
       flight(drop, time, period);
       if (time < drop.start)
         buildup = Math.max(buildup, 1 - (drop.start - time) / 850);
+      // Continue the knockback across the cut, until the fighters land.
+      if (time >= drop.end && time < drop.end + 2*period/3)
+      {
+        activeRound = roundIndex;
+        entrance = time - drop.start;
+      }
       if (time < drop.start - 80 || time >= drop.end + 80) continue;
       var live = time >= drop.start && time < drop.end;
       if (live)
@@ -1195,7 +1318,7 @@ class KageLastStopStage extends Stage
     backdrop(scene, previous, next, progress, forward, direction * 7 * impact * Math.cos(age * .071),
              5 * impact * Math.cos(age * .054));
     perform(scene, time, beat, entrance);
-    if (activeRound >= 0) drawFight(rounds[activeRound], scene, entrance/period);
+    if (activeRound >= 0) drawFight(rounds[activeRound], scene, entrance/period, beat);
     drawCharge(scene, time, beat);
     atmosphere(scene, beat, impact, buildup);
     dusk.alpha = scene == 0 ? 0.09 + buildup * 0.2 : 0.19 - impact * 0.11;

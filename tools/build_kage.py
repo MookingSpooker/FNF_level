@@ -225,8 +225,8 @@ def stage():
 
 def level():
     write("_polymod_meta.json", {
-        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.8.0",
-        "description": "Fighting Version. Face Sumi on the drops and build your combo aura in Kage by gunbaou.",
+        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "2.0.0",
+        "description": "Fighting Version. Fight Sumi across five worlds and build your combo aura in Kage by gunbaou.",
         "contributors": [{"name": "gunbaou", "role": "Music"},
                          {"name": "Leane + Codex", "role": "Level design, chart, artwork and integration"}],
         "license": "See CREDITS.md"

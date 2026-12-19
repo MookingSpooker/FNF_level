@@ -171,7 +171,7 @@ def outline(duel, masks, side, beat):
     is_player = side == "bf"
     scale = .91 if is_player else 1.02
     frame = key["frame"]
-    slot = (48 + 6*is_player + frame-24) if frame >= 24 else frame + 24*is_player
+    slot = frame + 24*is_player
     x, y = masks[slot]
     pivot = 220 if key["height"] > 0 else 0
     y = y + pivot
@@ -180,44 +180,92 @@ def outline(duel, masks, side, beat):
     return (key["x"] + x*c - y*s,
             870 - key["height"] - pivot*scale + x*s + y*c)
 
-def check_fights(props, masks):
+
+def battle_sheets(props):
+    sheets = []
+    for i in range(10):
+        actor = props[f"clashActor{i}"]
+        path = MOD / "images" / actor["assetPath"]
+        assert actor["assetPath"] == props[f"clashTrail{i}"]["assetPath"]
+        theme = ("neon","tide","grove","frost","ember")[i%5]
+        assert path.name == "rush-" + ("sumi-" if i<5 else "bf-") + theme
+        atlas = ET.parse(path.with_suffix(".xml")).getroot()
+        assert len(atlas) == 12 and atlas.get("imagePath") == path.name+".png"
+        with Image.open(path.with_suffix(".png")) as sheet:
+            ink = np.asarray(sheet.getchannel("A")) >= 128
+        frames = []
+        for j, frame in enumerate(atlas):
+            assert frame.get("name") == f"pose{j:04d}"
+            x,y,w,h,dx,dy = [int(frame.get(k)) for k in ("x","y","width","height","frameX","frameY")]
+            cell = ink[y:y+h,x:x+w]
+            assert cell.shape == (h,w) and .15 < cell.mean() < .85
+            assert not (cell[[0,-1]].any() or cell[:,[0,-1]].any())
+            yy,xx = np.where(cell)
+            assert yy.max()-dy == 699
+            frames.append((xx-dx-400, yy-dy-700))
+        sheets.append(frames)
+    return sheets
+
+
+def check_fights(props):
     timeline = read("data/kage-drops.json")
-    rounds = read("data/kage-fight.json")
+    data = read("data/kage-fight.json")
+    rounds = data["rounds"]
+    sheets = battle_sheets(props)
     assert len(rounds) == len(timeline["drops"]) == 5
-    for i in range(2):
-        assert props[f"clashActor{i}"]["assetPath"] == props[f"clashTrail{i}"]["assetPath"]
-    for name, p in props.items():
+    for name,p in props.items():
         if name.startswith("clash"):
             assert p["alpha"] == 0
-            if name.startswith(("clashMeter", "clashPip")):
-                assert p["scroll"] == [0, 0] and p["zIndex"] > 400
-    assert len(masks) == 60
+            if name.startswith(("clashMeter","clashPip")):
+                assert p["scroll"] == [0,0] and p["zIndex"] > 400
     beat_ms = 60000 / timeline["bpm"]
-    gaps = []
-    errors = []
-    for track, drop in zip(rounds, timeline["drops"]):
+    gaps, errors = [], []
+    for track,drop in zip(rounds,timeline["drops"]):
         hits = track["hits"]
-        assert len(hits) == len(drop["hits"])
-        assert hits[0]["move"] == "W" and hits[-1]["side"] == 2
+        assert len(hits) == len(drop["hits"])+1
+        assert hits[0]["move"] == "W" and hits[1]["move"] == "RUSH" and hits[1]["t"] == .5
+        assert hits[-1]["move"] == "X" and hits[-1]["side"] == 2
         assert {h["side"] for h in hits} == {0, 1, 2}
-        for role, home in (("sumi", 305), ("bf", 1095)):
-            keys = track[role]
-            assert keys[0]["t"] == 0 and keys[-1]["x"] == home
-            assert abs(keys[-1]["t"]*beat_ms + drop["start"] - drop["end"]) < .01
-            assert min(np.diff([k["t"] for k in keys])) > 0
-            assert all(0 <= k["height"] < 275 and 0 <= k["frame"] < 30 and 0 < k["x"] < 1400 for k in keys)
-        for hit, time in zip(hits, drop["hits"]):
-            errors.append(abs(drop["start"] + hit["t"]*beat_ms - time))
-            if hit["move"] == "W":  # Ranged blast, no physical contact.
-                continue
-            for role in ("sumi", "bf"):
-                x, y = outline(track, masks, role, hit["t"])
-                gap = np.min(np.hypot(x-hit["x"], y-hit["y"]))
-                assert gap < 15, (role, hit, gap)
+        rate = track["rate"]
+        end = track["end"]
+        assert abs(end*beat_ms + drop["start"] - drop["end"]) < .01
+        for role,home in (("sumi",305),("bf",1095)):
+            keys = np.asarray(track[role])
+            assert len(keys) == round((end+2/3)*rate)+1
+            assert keys[0,1] == home and list(keys[-1,1:]) == [home,0,0]
+            assert 0 <= keys[:,0].min() and keys[:,0].max() < 12
+            assert 0 <= keys[:,2].min() and keys[:,2].max() < 255
+            assert np.max(np.linalg.norm(np.diff(keys[:,1:3],axis=0),axis=-1)) < 52
+            if role == "bf":
+                assert keys[5,0] == 2 and keys[12,1] < 780
+            else:
+                assert keys[0,2] > 90 and keys[12,2] > 75
+            # Contact, airborne recoil, landing, then a grounded handoff.
+            finish = keys[round(hits[-1]["t"]*rate):]
+            assert finish[0,0] == 4 and 11 in finish[:,0] and 7 in finish[:,0]
+            assert finish[:,2].max() > 155
+        for hit,time in zip(hits[:1]+hits[2:],drop["hits"]):
+            errors.append(abs(drop["start"]+hit["t"]*beat_ms-time))
+        for hit in hits[1:]:
+            time = drop["start"]+hit["t"]*beat_ms
+            count = sum(t <= time+.01 for t in drop["cuts"])
+            theme = drop["primary" if count%2 else "answer"]
+            for side,role in enumerate(("sumi","bf")):
+                slot = side*5+theme-1
+                pose,x,h,a = track[role][round(hit["t"]*rate)]
+                assert pose in (4,5,6,9)
+                px,py = sheets[slot][pose]
+                scale = data["scales"][slot][pose]
+                # Project the contact point back into that costume's original ink.
+                c,s = np.cos(np.deg2rad(a)), np.sin(np.deg2rad(a))
+                dx,dy = hit["x"]-x, hit["y"]-(870-h)
+                gap = np.min(np.hypot(px*scale-dx*c-dy*s,py*scale+dx*s-dy*c))
+                assert gap < 6, (role,hit,gap)
                 gaps.append(gap)
     assert max(errors) < .01
-    return {"accents_per_drop": [len(r["hits"]) for r in rounds], "contacts": len(gaps)//2,
-            "max_gap_px": round(float(max(gaps)), 2), "max_timing_error_ms": round(max(errors), 4)}
+    return {"accents_per_drop": [len(r["hits"])-1 for r in rounds], "contacts":len(gaps)//2,
+            "full_body_drawings":sum(map(len,sheets)), "rushes":len(rounds), "mutual_finishes":len(rounds),
+            "max_gap_px":round(float(max(gaps)),2), "max_timing_error_ms":round(max(errors),4)}
 
 
 def check_contacts(duel, masks):
@@ -271,14 +319,14 @@ def check_intro(props):
     for shot in duel["shots"]:
         assert 0 <= shot["t"] + shot["duration"] <= fight
     for name, p in props.items():
-        if not name.startswith(("duel", "clashActor")):
+        if not name.startswith("duel"):
             continue
         assert p["alpha"] == 0 and p["zIndex"] > 101
         path = MOD / "images" / p["assetPath"]
         if name.startswith("duelCard"):
             with Image.open(path.with_suffix(".png")) as card:
                 assert abs(card.width/card.height - 16/9) < .01
-        if not name.startswith(("duelActor", "clashActor")):
+        if not name.startswith("duelActor"):
             continue
         atlas = ET.parse(path.with_suffix(".xml")).getroot()
         assert atlas.get("imagePath") == path.name + ".png" and len(atlas) == 6
@@ -293,10 +341,10 @@ def check_intro(props):
             assert not (cell[0].any() or cell[-1].any() or cell[:, 0].any() or cell[:, -1].any())
             assert np.where(cell)[0].max() + 1 - dy == 540
             yy, xx = np.where(cell[::2, ::2])
-            slot = (int(name[-1]) + (8 if name.startswith("clash") else 0))*6 + i
+            slot = int(name[-1])*6 + i
             masks[slot] = (2*xx - int(frame.get("frameX")) - 300, 2*yy - dy - 540)
     max_gap = check_contacts(duel, masks)
-    return check_fights(props, masks), {"poses": len(masks)-12, "max_distance_to_impact_px": max_gap, "keyframes": len(duel["sumi"]) + len(duel["bf"]),
+    return check_fights(props), {"poses": len(masks), "max_distance_to_impact_px": max_gap, "keyframes": len(duel["sumi"]) + len(duel["bf"]),
             "fight_s": round(fight*beat, 6), "countdown_s": round(5*beat, 6),
             "impact_and_countdown_onset_error_ms": errors}
 

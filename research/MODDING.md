@@ -6,11 +6,13 @@ The [song guide](https://funkincrew.github.io/funkin-modding-docs/02-custom-song
 
 The [character guide](https://funkincrew.github.io/funkin-modding-docs/03-custom-characters/03-02-creating-a-character.html) informs the Sparrow atlas and animation names. The six drawings share a foot baseline. Idle and dance animations reuse the relaxed poses. Each singing direction has a distinct illustration. The [stage guide](https://funkincrew.github.io/funkin-modding-docs/04-custom-stages/04-01-creating-a-stage.html) describes prop names, z-order and camera coordinates. The stage script uses the song clock for the eclipse, leaves and train. During gameplay, FNF handles all note input. The stage reads the cutscene button only during the opening.
 
-### Fighting Version · 1.8
+### Fighting Version · 2.0
 
 The [0.8.4 play state](https://github.com/FunkinCrew/Funkin/blob/v0.8.4/source/funkin/play/PlayState.hx#L2573-L2959) dispatches a hit event for both sides, including a `perfect` judgement during bot play. The stage filters by note ownership and counts the player's `sick`, `good` and `perfect` hits once per note head. The display has its own counter, since a Bad hit must clear it regardless of the native score rules. Only a penalized ghost press or a combo-breaking dropped sustain clears it. Neither the combo nor the fight changes gameplay state.
 
-The [fight compiler](../tools/kage_fight.py) converts drop accent times into two parallel pose tracks. The same song clock drives poses, brief contact effects and the existing ink wipes. Actor pivots stay at the shoes on the floor and move to the torso in the air. The validator projects each silhouette through those pivots and checks the distance to the spark. The charge ring follows Boyfriend's moving center and the five ticks use the HUD camera.
+The [fight compiler](../tools/kage_fight.py) converts drum accents into two pose tracks. The renderer interpolates position, lift and rotation between samples spaced 1/24 of a beat apart. Each pose has a separate duration. All ten [costume sheets](../art/KAGE-RUSH.md) use the same pose order. The compiler measures the reach of each glove or shoe relative to the foot baseline. The validator checks that both drawings meet at each of the 199 contact points.
+
+Boyfriend starts running on the drop while Sumi stays in his levitation pose for a quarter beat. The first punch lands half a beat into the drop. The stage tightens existing close shots during the exchange while preserving the original camera events in the chart. The final accent triggers two simultaneous strikes. Knockback continues across the station wipe using the opening’s flight and landing drawings. The stage restores the mic poses two thirds of a beat after the wipe’s midpoint. FNF continues judging notes throughout.
 
 ### Timing and verification
 

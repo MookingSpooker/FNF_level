@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="rush-bf-grove.png">
+  <SubTexture name="pose0000" x="69" y="16" width="239" height="331" frameX="-281" frameY="-371" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0001" x="409" y="17" width="247" height="330" frameX="-277" frameY="-372" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0002" x="715" y="49" width="334" height="296" frameX="-233" frameY="-406" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0003" x="1106" y="17" width="302" height="331" frameX="-249" frameY="-371" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0004" x="7" y="387" width="345" height="309" frameX="-228" frameY="-393" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0005" x="415" y="384" width="270" height="312" frameX="-265" frameY="-390" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0006" x="759" y="375" width="271" height="322" frameX="-265" frameY="-380" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0007" x="1113" y="419" width="301" height="275" frameX="-250" frameY="-427" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0008" x="75" y="733" width="234" height="345" frameX="-283" frameY="-357" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0009" x="370" y="727" width="302" height="304" frameX="-249" frameY="-398" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0010" x="728" y="740" width="306" height="335" frameX="-247" frameY="-367" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0011" x="1097" y="734" width="319" height="285" frameX="-241" frameY="-417" frameWidth="800" frameHeight="800" />
+</TextureAtlas>

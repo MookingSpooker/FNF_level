@@ -26,8 +26,11 @@
       40,
       39
     ],
-    "contacts": 194,
-    "max_gap_px": 6.06,
+    "contacts": 199,
+    "full_body_drawings": 120,
+    "rushes": 5,
+    "mutual_finishes": 5,
+    "max_gap_px": 0.67,
     "max_timing_error_ms": 0.0009
   },
   "difficulties": {

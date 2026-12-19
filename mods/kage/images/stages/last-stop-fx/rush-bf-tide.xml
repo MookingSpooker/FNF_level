@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="rush-bf-tide.png">
+  <SubTexture name="pose0000" x="68" y="21" width="241" height="326" frameX="-280" frameY="-376" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0001" x="410" y="22" width="248" height="323" frameX="-276" frameY="-379" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0002" x="714" y="57" width="335" height="288" frameX="-233" frameY="-414" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0003" x="1107" y="21" width="304" height="325" frameX="-248" frameY="-377" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0004" x="7" y="390" width="344" height="306" frameX="-228" frameY="-396" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0005" x="414" y="388" width="271" height="308" frameX="-265" frameY="-394" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0006" x="757" y="379" width="272" height="317" frameX="-264" frameY="-385" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0007" x="1114" y="421" width="298" height="272" frameX="-251" frameY="-430" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0008" x="76" y="739" width="233" height="337" frameX="-284" frameY="-365" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0009" x="370" y="736" width="301" height="292" frameX="-250" frameY="-410" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0010" x="728" y="744" width="299" height="328" frameX="-251" frameY="-374" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0011" x="1097" y="736" width="316" height="282" frameX="-242" frameY="-420" frameWidth="800" frameHeight="800" />
+</TextureAtlas>

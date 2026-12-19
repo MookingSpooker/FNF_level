@@ -9,6 +9,6 @@ ImageGen also drew Sumi’s six airborne costume sheets. Codex rigged the masks 
 
 The opening uses new fight poses and two illustrated close-ups from built-in ImageGen, based on the Last Stop costumes. Codex choreographed the fight and arranged the opening from the drums and instrumental parts of the supplied recording of Kage by gunbaou. The voices, impacts and energy effects are synthesized. SPAGHETTI’s stage script provided a reference for pausing the countdown and handling skip input.
 
-In Fighting Version, ImageGen drew twelve new poses for aerial attacks, blocks and knockbacks. Codex timed the five exchanges to the existing drum cues and drew the combo badge, impact spark and Boyfriend’s aura.
+For Fighting Version 2.0, built-in ImageGen drew 120 full-body fight poses using the opening characters as references. Each fighter has an outfit for each of the five settings. Codex animated Boyfriend’s rush at Sumi, their exchanges on the drum accents and the return to their microphones using the opening’s landing poses. Codex also drew the combo badge, impact spark and Boyfriend’s aura.
 
 The host installation supplies Friday Night Funkin’, Boyfriend and Girlfriend, the note style, effects and controls. The new outfits appear only on Kage’s Last Stop stage.
