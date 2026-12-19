@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="steps-tide.png">
+  <SubTexture name="pose0000" x="28" y="13" width="329" height="419" frameX="-232" frameY="-283" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0001" x="474" y="52" width="373" height="382" frameX="-214" frameY="-320" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0002" x="907" y="94" width="443" height="339" frameX="-179" frameY="-363" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0003" x="1350" y="19" width="398" height="424" frameX="-204" frameY="-278" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0004" x="92" y="468" width="258" height="403" frameX="-243" frameY="-299" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0005" x="481" y="489" width="364" height="380" frameX="-218" frameY="-322" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0006" x="884" y="526" width="417" height="343" frameX="-192" frameY="-359" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0007" x="1362" y="466" width="366" height="405" frameX="-171" frameY="-297" frameWidth="800" frameHeight="800" />
+</TextureAtlas>

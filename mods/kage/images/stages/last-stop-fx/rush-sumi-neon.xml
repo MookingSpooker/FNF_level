@@ -8,7 +8,7 @@
   <SubTexture name="pose0005" x="390" y="378" width="297" height="335" frameX="-252" frameY="-367" frameWidth="800" frameHeight="800" />
   <SubTexture name="pose0006" x="750" y="378" width="298" height="336" frameX="-251" frameY="-366" frameWidth="800" frameHeight="800" />
   <SubTexture name="pose0007" x="1113" y="441" width="297" height="274" frameX="-252" frameY="-428" frameWidth="800" frameHeight="800" />
-  <SubTexture name="pose0008" x="31" y="737" width="260" height="337" frameX="-270" frameY="-365" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0008" x="31" y="737" width="260" height="337" frameX="-235" frameY="-365" frameWidth="800" frameHeight="800" />
   <SubTexture name="pose0009" x="376" y="734" width="327" height="284" frameX="-237" frameY="-418" frameWidth="800" frameHeight="800" />
   <SubTexture name="pose0010" x="738" y="743" width="296" height="331" frameX="-252" frameY="-371" frameWidth="800" frameHeight="800" />
   <SubTexture name="pose0011" x="1096" y="743" width="342" height="255" frameX="-229" frameY="-447" frameWidth="800" frameHeight="800" />

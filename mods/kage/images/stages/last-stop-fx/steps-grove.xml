@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="steps-grove.png">
+  <SubTexture name="pose0000" x="29" y="12" width="329" height="421" frameX="-231" frameY="-281" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0001" x="476" y="47" width="372" height="386" frameX="-214" frameY="-316" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0002" x="907" y="90" width="443" height="343" frameX="-179" frameY="-359" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0003" x="1350" y="15" width="398" height="426" frameX="-206" frameY="-276" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0004" x="93" y="466" width="257" height="403" frameX="-246" frameY="-299" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0005" x="482" y="489" width="362" height="378" frameX="-219" frameY="-324" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0006" x="884" y="526" width="417" height="343" frameX="-192" frameY="-359" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0007" x="1363" y="462" width="364" height="408" frameX="-173" frameY="-294" frameWidth="800" frameHeight="800" />
+</TextureAtlas>

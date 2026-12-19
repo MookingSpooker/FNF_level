@@ -11,4 +11,6 @@ The opening uses new fight poses and two illustrated close-ups from built-in Ima
 
 For Fighting Version 2.0, built-in ImageGen drew 120 full-body fight poses using the opening characters as references. Each fighter has an outfit for each of the five settings. Codex animated Boyfriend’s rush at Sumi, their exchanges on the drum accents and the return to their microphones using the opening’s landing poses. Codex also drew the combo badge, impact spark and Boyfriend’s aura.
 
+For 2.1, ImageGen drew 40 new footwork poses across the same five outfits. Codex lined up the support shoes, choreographed the steps, lunges and standing kicks, and timed the camera and shockwave to the last punch in each fight.
+
 The host installation supplies Friday Night Funkin’, Boyfriend and Girlfriend, the note style, effects and controls. The new outfits appear only on Kage’s Last Stop stage.

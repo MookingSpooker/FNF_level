@@ -7,11 +7,11 @@ On **Fighting_Version**, open **[Launch KAGE.cmd](Launch%20KAGE.cmd)** and selec
 | [Launch KAGE.cmd](Launch%20KAGE.cmd) | Kage | KAGE: VS SUMI |
 | [Launch ENERGIZE.cmd](Launch%20ENERGIZE.cmd) | Energize | ENERGIZE: VS VOLT |
 
-## KAGE vs Sumi · Fighting Version 2.0
+## KAGE vs Sumi · Fighting Version 2.1
 
-At each of the five drops, Boyfriend rushes Sumi while he’s still levitating. The first punch lands half a beat later. Follow the usual arrows as they trade punches, kicks and aerial counters. Both fighters and Girlfriend change outfits with each scene. The camera moves closer during exchanges and pulls wide for the finish.
+At each of the five drops, Boyfriend rushes Sumi while he’s still levitating. The first punch lands half a beat later. Follow the usual arrows as they trade punches, kicks and aerial counters. Both fighters and Girlfriend change outfits with each scene. Watch the fighters step into low punches and pivot on one foot for side kicks. Downscroll framing gives their footwork more room above the arrows.
 
-On the last accent, both fighters throw a punch. The impact sends them flying back to opposite ends of the station. They change back to the opening’s streetwear in midair, land, then return to their microphones. The charts, scene timing and recording are unchanged.
+On the last accent, the camera closes in on their fists for a split second. A shockwave expands from the hit as the camera pulls wide and the fighters fly back to opposite ends of the station. They change back to the opening’s streetwear in midair, land, then return to their microphones. The charts, scene timing and recording are unchanged.
 
 **Build a combo.** Each Good or Sick hit adds one, including each note in a chord. Bad or worse, misses, penalized ghost presses and combo-breaking dropped holds clear the streak. The badge between the arrow lanes lights up at 1, 10, 25, 50 and 100. Boyfriend’s aura grows continuously as the count climbs. The badge and aura are visual effects. FNF still handles input, health and scoring.
 
@@ -64,7 +64,7 @@ To edit the score, change [the phrase rows](tools/kage_chart.py). Each group of 
 node tools\test_kage_fight.js
 ```
 
-The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The Node test simulates hit ratings, miss events, aura growth and all five drops. It checks costumes and landing poses at 24, 60 and 144 fps with full and reduced effects.
+The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The Node test simulates hit ratings, miss events, aura growth and all five drops. It checks costumes, camera changes, shockwaves and landing poses at 24, 60 and 144 fps with full and reduced effects.
 
 Edit [the five exchanges](tools/kage_fight.py) for the playable drops. Each letter in `ROUNDS` maps to a drum accent, independent of the notes. See the [new fight poses and prompts](art/KAGE-RUSH.md).
 

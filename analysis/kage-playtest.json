@@ -1,7 +1,32 @@
 {
   "engine": "FNF 0.8.4 Windows",
-  "mod": "kage-sumi 2.0.0",
+  "mod": "kage-sumi 2.1.0",
   "fighting_version": {
+    "folder": "dist/Fighting_Version",
+    "mod_files_matched_package": 171,
+    "unchanged_from_2.0": ["charts", "song metadata", "drop cues", "music", "opening cues and audio"],
+    "mode": "Nightmare practice with bot play and downscroll in the separate copy",
+    "log": "analysis/kage-v21-qa-native.log",
+    "completed": true,
+    "observed": [
+      "The first finish showed a close-up at contact and a white ring with a colored outer wave as the fighters separated. The camera pulled wide before the station wipe.",
+      "Kicks and low lunges played across costume changes. The bottom receptors hid the shoes during some exchanges.",
+      "The final punch also triggered the wave. The full run reached Results."
+    ],
+    "framing_retest": {
+      "start_ms": 102000,
+      "log": "analysis/kage-v21-framing-native.log",
+      "completed": true,
+      "observed": "With the new downscroll framing, both fighters' feet were visible above the receptors during the final exchange. The run reached Results. The temporary practice module was removed."
+    },
+    "simulated": {
+      "command": "node tools/test_kage_fight.js",
+      "frames": 32680,
+      "fps": [24, 60, 144],
+      "checks": ["judgements and streak reset", "aura", "two camera moves per finish", "expanding wave at the strike", "zoom disabled", "interrupted close-up", "footwork and costume changes", "landings", "reduced effects"]
+    }
+  },
+  "fighting_version_2.0": {
     "folder": "dist/Fighting_Version",
     "mod_files_matched_package": 161,
     "unchanged_from_1.8": ["charts", "song metadata", "drop cues", "music", "opening cues and audio"],

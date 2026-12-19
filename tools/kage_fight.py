@@ -19,9 +19,13 @@ RATE = 24
 HEIGHTS = [459,451,368,445,436,438,469,343,456,390,431,347]
 
 
-def costumes(role, theme):
-    name = f"rush-{role}-{theme}"
-    atlas = ET.Element("TextureAtlas", imagePath=name+".png")
+# Extra sheets contain both characters, one per row. The original sprite
+# sheets stay intact. The frame name also determines its runtime art layer.
+STEP, STRIDE, LUNGE, SIDEKICK = range(12,16)
+HEIGHTS.extend([449,393,375,470])
+
+
+def sprites(name, rows):
     with Image.open(FX / (name+".png")) as sheet:
         ink = np.asarray(sheet.getchannel("A")) >= 128
     regions, _ = label(ink)
@@ -30,43 +34,62 @@ def costumes(role, theme):
         if (xs.stop-xs.start)*(ys.stop-ys.start) < 2800:
             continue
         col = int((xs.start+xs.stop)*2/ink.shape[1])
-        row = int((ys.start+ys.stop)*1.5/ink.shape[0])
+        row = int((ys.start+ys.stop)*rows/2/ink.shape[0])
         key = 4*row+col
         assert key not in boxes, (name,key,xs,ys)
         boxes[key] = (xs.start,ys.start,xs.stop,ys.stop,i)
-    assert sorted(boxes)==list(range(12)), (name,boxes)
+    assert sorted(boxes)==list(range(4*rows)), (name,boxes)
+    return regions, boxes
+
+
+def costumes(role, theme):
+    steps = role is None
+    name = f"steps-{theme}" if steps else f"rush-{role}-{theme}"
+    atlas = ET.Element("TextureAtlas", imagePath=name+".png")
+    regions, boxes = sprites(name, 2 if steps else 3)
     metrics = []
-    for frame in range(12):
-        x,y,x2,y2,idx = boxes[frame]
+    for slot in range(len(boxes)):
+        frame = STEP+slot%4 if steps else slot
+        bf = slot>=4 if steps else role=="bf"
+        sign = -1 if bf else 1
+        x,y,x2,y2,idx = boxes[slot]
+        # Sumi's trailing scarf reaches into the neighboring punch's column.
+        # End the atlas window at the glove and keep that tip out of the kick.
+        if steps and slot==3:
+            x = max(x,boxes[2][2]+4)
         w, h = x2-x,y2-y
-        assert min(x,y,ink.shape[1]-x2,ink.shape[0]-y2)>=2, (name,frame)
+        assert min(x,y,regions.shape[1]-x2,regions.shape[0]-y2)>=2, (name,frame)
         cell = regions[y-2:y2+2,x-2:x2+2]
         assert ((cell!=0)&(cell!=idx)).sum()<70, (name,frame)
-        ET.SubElement(atlas, "SubTexture", name=f"pose{frame:04d}", x=str(x-2), y=str(y-2),
-                      width=str(w+4), height=str(h+4), frameX=str(w//2+2-400),
-                      frameY=str(h+2-700), frameWidth="800", frameHeight="800")
-        size = HEIGHTS[frame]*(.91 if role=="bf" else 1)/h
-        # Locate the outer glove or the sole within its pose-specific band.
-        # The kicking foot, not the trailing scarf, determines contact.
+        size = round(HEIGHTS[frame]*(.91 if bf else 1)/h,5)
         yy,xx = np.where(cell==idx)
-        sign = 1 if role=="sumi" else -1
-        center = {4:.45,5:.43,6:.13,9:.64}.get(frame,.50)
-        band = abs((yy-2)/h-center)<(.085 if frame==5 else .105)
-        reach = sign*(xx-2-w//2)
-        edge = np.max(reach[band])
-        tip = band & (reach>edge-5)
-        metrics.append((round(size,5),sign*(edge-8)*size,(np.median(yy[tip])-2-h)*size))
+        center_x = w//2+2
+        # Register all single-support poses to the SAME sole, even when the
+        # outstretched leg or scarf shifts the drawing's bounding box.
+        if frame in (STEP,8,SIDEKICK):
+            center_x = round(np.median(xx[yy>=h-6]) + sign*28/size)
+        assert 0 < 400-center_x < 800-(w+4)
+        ET.SubElement(atlas, "SubTexture", name=f"pose{slot:04d}", x=str(x-2), y=str(y-2),
+                      width=str(w+4), height=str(h+4), frameX=str(center_x-400),
+                      frameY=str(h+2-700), frameWidth="800", frameHeight="800")
+        # Store only the leading silhouette of each scanline, in stage units.
+        edge = np.full(h+4,-999)
+        np.maximum.at(edge, yy, sign*(xx-center_x))
+        rows = np.flatnonzero(edge!=-999)
+        metrics.append((size,edge[rows]*size,(rows-2-h)*size))
     ET.indent(atlas)
     ET.ElementTree(atlas).write(FX / (name+".xml"),encoding="utf-8",xml_declaration=True)
     return metrics
 
-# Attacker, attacking pose, lean and lift. Two means both players strike.
+
+# (Attacker, action, lean, lift). The supporting shoe is on the stage for
+# jabs, lunges, standing kicks and counters. Save flight for deliberate jumps.
 MOVES = {
-    "J": (0,4,0,0), "B": (0,4,12,0), "K": (0,9,-7,84),
-    "H": (0,9,-21,95), "D": (0,4,14,114),
-    "P": (1,4,2,0), "F": (1,9,-7,82), "R": (1,9,-18,112),
-    "A": (1,4,13,105), "U": (1,6,9,12),
-    "C": (2,4,0,0), "L": (2,9,-7,111), "X": (2,4,5,85),
+    "J": (0,4,0,0), "B": (0,LUNGE,0,0), "K": (0,SIDEKICK,0,0),
+    "H": (0,9,-14,93), "D": (0,LUNGE,0,0),
+    "P": (1,4,0,0), "F": (1,SIDEKICK,0,0), "R": (1,9,-14,93),
+    "A": (1,LUNGE,0,0), "U": (1,6,6,28),
+    "C": (2,4,0,0), "L": (2,SIDEKICK,0,0), "X": (2,4,5,85),
     "RUSH": (1,4,3,100)
 }
 
@@ -94,17 +117,37 @@ def impact(move, beat, number, outfits, finale):
         center = 651
     if finale:
         center = 700
-    offsets = []
-    for actor, outfit in enumerate(outfits):
+    # Resolve contact along the two actual silhouettes. Choose a shared
+    # vertical band at the striking glove or boot, then solve horizontally.
+    # This avoids hauling a shorter fighter into the air to line up a guard.
+    figures = []
+    for actor,outfit in enumerate(outfits):
         attacks = side in (actor,2)
         pose = action if attacks else 5
-        angle = (1-2*actor)*(lean if attacks else -3)
-        _,dx,dy = outfit[pose]
+        angle = lean if attacks else 0
+        _,reach,dy = outfit[pose]
         a = radians(angle)
-        offsets.append((pose,angle,dx*cos(a)-dy*sin(a),dx*sin(a)+dy*cos(a)))
-    y = round(870 + min(v[3] for v in offsets) - lift)
-    targets = [(pose,center-dx,870-y+dy,angle) for pose,angle,dx,dy in offsets]
-    return dict(t=beat,move=move,x=center,y=y,side=side),targets
+        dx = reach*cos(a)-dy*sin(a)
+        dy = reach*sin(a)+dy*cos(a)
+        h = lift if attacks or move=="RUSH" else 0
+        figures.append((pose,h,angle,dx,dy-h))
+    strike = figures[min(side,1)]
+    center_y = {4:.45, 6:.14, 9:.60, LUNGE:.53, SIDEKICK:.56}[action]
+    ref = HEIGHTS[action]*(.91 if side==1 else 1)
+    band = abs(strike[4]+lift+ref*(1-center_y))<ref*.165
+    tip_y = np.median(strike[4][band & (strike[3]>strike[3][band].max()-6)])
+    altitudes = np.arange(round(tip_y)-18,round(tip_y)+19)
+    def reach_at(actor,altitude):
+        _,_,_,dx,dy = figures[actor]
+        return dx[abs(dy-altitude)<2.5].max(initial=-999)
+    level = int(max(altitudes,key=lambda y: reach_at(0,y)+reach_at(1,y)-.25*abs(y-tip_y)))
+    targets = []
+    for actor,(pose,h,angle,_,_) in enumerate(figures):
+        reach = reach_at(actor,level)
+        assert reach > 20, (move,actor,level)
+        sign = 1-2*actor
+        targets.append((pose,center-sign*(reach-6),h,sign*angle))
+    return dict(t=beat,move=move,x=center,y=870+level,side=side),targets
 
 
 def round_hits(number,drop,sheets):
@@ -121,6 +164,7 @@ def round_hits(number,drop,sheets):
         cuts = sum(ms <= drop["start"]+t*60000/BPM+.01 for ms in drop["cuts"])
         theme = drop["primary" if cuts%2 else "answer"]
         hit,pair = impact(move,t,number,[sheets[r][theme-1] for r in ROLES],final)
+        hit["theme"] = theme
         hits.append(hit)
         targets.append(pair)
     return hits,targets
@@ -135,19 +179,19 @@ def choreograph(actor, hits, targets, end):
         assert not keys or t > keys[-1][0], (keys[-1],t)
         keys.append([t,pose,x,h,angle])
 
-    # The rush takes half a beat. The original, fully lit levitating
-    # costume remains visible until the charging runner is almost on him.
+    # Boyfriend pushes off, strides, brings his knee through, then comes
+    # up to meet Sumi. Sumi keeps the original hover for the first 1/4 beat.
     if actor==0:
         key(0,8,305,98,-4)
         key(.23,8,305,105,1)
         key(.33,0,309,109,-3)
         key(.41,5,311,105,-4)
     else:
-        key(0,7,1095,0,-1)
-        key(.08,1,1054,4,-10)
-        key(.17,2,952,33,-7)
-        key(.29,2,810,86,-2)
-        key(.39,3,746,107,2)
+        key(0,7,1095)
+        key(.062,2,1061)
+        key(.164,STRIDE,961)
+        key(.28,8,828,38,-4)
+        key(.39,3,746,87,-2)
 
     for i,hit in enumerate(hits[1:],1):
         t = hit["t"]
@@ -155,24 +199,39 @@ def choreograph(actor, hits, targets, end):
         before = t-hits[i-1]["t"]
         attacks = hit["side"] in (actor,2)
         last = i==len(hits)-1
+        kick = pose in (9,SIDEKICK)
         if i>1:
-            kick = pose==9
-            drive = direction* (64 if attacks else 13)
+            # Load the supporting leg, then drive through. A standing kick
+            # pivots over the same shoe from chamber through retraction.
+            drive = direction*(63 if pose==LUNGE else 37 if attacks else 8)
             if before>=1:
-                key(t-.35,8 if kick else 1 if attacks else 0,x-drive,12 if kick else 0,-direction*4)
-            if attacks:
-                key(t-.205,8 if kick else 7 if pose==6 else 1,x-drive*.87,h*.31, direction*4)
-                key(t-.103,8 if kick else 3,x-drive*.50,h*.78,a*.57)
+                if kick:
+                    key(t-.30,STEP,x-direction*11)
+                elif pose==LUNGE:
+                    key(t-.30,STRIDE,x-drive)
+                else:
+                    key(t-.30,1 if attacks else 0,x-drive)
+            if pose==SIDEKICK:
+                key(t-.16,8,x)
+            elif kick:
+                key(t-.16,8,x-direction*18,16,-direction*3)
+            elif h>0:
+                key(t-.16,7 if pose==6 else 2,x-drive,0)
+                key(t-.08,3 if pose==4 else 1,x-drive*.45,h*.6,a*.5)
+            elif attacks:
+                key(t-.16,2 if pose==LUNGE else 1,x-drive*.67)
+                key(t-.08,3,x-drive*.33)
             else:
-                key(t-.175,0,x-drive,h*.52,direction*2)
-                key(t-.085,5,x-6*direction,h*.78,a*.61)
+                key(t-.16,0,x-drive)
+                key(t-.08,5,x)
+
         key(t,pose,x,h,a)
         if last:
-            # Hit stop, then fly clear of the center as the brush reveals
-            # the sunset platform. Finish the arc *before* handing off to mics.
+            # A brief stop on the double punch, then explode apart. The
+            # shutter opens with the shockwave, before the brush wipe.
             fly = end+.375-t
-            key(t+.086,pose,x+direction*3,h+3,a-2*direction)
-            key(t+fly*.22,10,x+(home-x)*.15,h+38,-direction*6)
+            key(t+.113,pose,x+direction*2,h+1,a)
+            key(t+.205,10,x+(home-x)*.15,h+38,-direction*6)
             key(t+fly*.45,11,x+(home-x)*.48,186,-direction*12)
             key(t+fly*.69,11,x+(home-x)*.82,143,-direction*4)
             key(t+fly*.86,8,home-direction*6,63,direction*4)
@@ -181,21 +240,34 @@ def choreograph(actor, hits, targets, end):
             key(end+13/24,0,home,0,0)
             key(end+2/3,0,home,0,0)
             break
+
         after = hits[i+1]["t"]-t
-        away = -direction*(36 if attacks else 56)
-        heavy = hit["move"] in ("RUSH","U","A","D","R","K","F","H")
-        if after == .5:
-            # Follow the knockback into a fast counter rather than stopping
-            # then trying to close the whole distance in a single frame.
-            away = .55*(targets[i+1][actor][1]-x)+away*.45
-        key(t+.072,pose,x+direction*(5 if attacks else -6),h+3,a+direction*(1 if attacks else -3))
-        follow = (8 if pose==9 else 3) if attacks else (10 if heavy else 5)
-        key(t+.18,follow,x+away*.62,h*.8+(0 if attacks else 23),-direction*4)
-        if after>=.75:
-            next_center = hits[i+1]["x"]
-            mid = .65*hit["x"]+.35*next_center
-            key(t+.314,1 if attacks else 5,x+away,h*.42,-direction*4)
-            key(t+after*.51,7 if h>140 else 0,mid-direction*(240 if actor==0 else 226),0,direction*2)
+        next_x = targets[i+1][actor][1]
+        step = next_x-x
+        stagger = not attacks and hit["move"] in ("RUSH","U","A","D","R","K","F","H")
+        rebound = -direction*(14 if attacks else 32)
+        retract = 8 if kick else 3 if attacks else 10 if stagger else 5
+        key(t+.081,pose,x,h,a)
+        if pose==SIDEKICK:
+            key(t+.153,8,x)
+        else:
+            key(t+.153,retract,x+rebound*.54,h*.72,-direction*4 if h else 0)
+        if after<.75:
+            # Quick counter: one compact passing step fits between accents.
+            via = STEP if abs(step)>52 else 0
+            key(t+.248,via,x+.46*step,0)
+        else:
+            # Step under the hips before widening back out to the guard.
+            # Alternate catch steps with a longer stride for a forward chase.
+            retreat = x+rebound
+            travel = next_x-retreat
+            key(t+.288,7 if h>65 else 1 if attacks else 5,retreat)
+            step_pose = STRIDE if travel*direction>92 else STEP
+            if abs(travel)<32 and pose!=LUNGE:
+                step_pose = 0 if attacks else 5
+            key(t+.385,step_pose,retreat+travel*.32)
+            advance = 2 if travel*direction>92 else 0
+            key(t+min(.569,.68*after),advance,retreat+travel*.66)
     return keys
 
 
@@ -212,6 +284,16 @@ def compile_track(keys,hits):
         bell = .5+.5*np.cos(np.arange(lo-i,hi-i)*pi/5)
         soft[lo:hi] += bell[:,None]*(motion[i]-soft[i])
     poses = k[np.searchsorted(k[:,0],times+.0005,side="right")-1,1]
+    # Ease into a locked support foot. This also keeps feet planted when the
+    # neighboring keys are smoothed, especially in the half-beat exchanges.
+    for hit in hits:
+        i = round(hit["t"]*RATE)
+        if poses[i]==SIDEKICK:
+            for j in range(i-5,i+6):
+                strength = min(1,(6-abs(i-j))/3)
+                soft[j] += (motion[i]-soft[j])*strength
+        elif poses[i]==4 and hit is hits[-1]:
+            soft[i:i+3] = motion[i]
     return [[int(frame),round(x,2),round(max(0,h),2),round(a,2)]
             for frame,(x,h,a) in zip(poses,soft.tolist())]
 
@@ -228,6 +310,10 @@ def battle(number,drop,sheets):
 def fighting(prop, write):
     draw_charge_art()
     sheets = {role:[costumes(role,theme) for theme in THEMES] for role in ROLES}
+    for i,theme in enumerate(THEMES):
+        steps = costumes(None,theme)
+        for side,role in enumerate(ROLES):
+            sheets[role][i].extend(steps[4*side:4*side+4])
     scales = [[p[0] for p in outfit] for role in ROLES for outfit in sheets[role]]
     rounds = [battle(i,drop,sheets) for i,drop in enumerate(drop_cues())]
     write("data/kage-fight.json", {"rounds":rounds,"scales":scales}, compact=True)
@@ -237,6 +323,8 @@ def fighting(prop, write):
             slot = side*5+i
             for layer,z in (("Actor",215),("Trail",178)):
                 prop(f"clash{layer}{slot}",fx+f"rush-{role}-{theme}",0,0,z+slot,alpha=0,frames="pose")
+                prop(f"step{layer}{slot}",fx+f"steps-{theme}",0,0,z+slot,alpha=0,frames="pose")
+    prop("clashPulse", fx+"clash-flare", 0, 0, 308, alpha=0)
     prop("clashStar", fx+"clash-star", 0, 0, 311, alpha=0)
     prop("clashGlow", fx+"halo", 0, 0, 113, alpha=0)
     prop("clashFlare", fx+"clash-flare", 0, 0, 114, alpha=0)

@@ -27,10 +27,12 @@
       39
     ],
     "contacts": 199,
-    "full_body_drawings": 120,
+    "grounded_percent": 88.38,
+    "planted_kicks": 55,
+    "full_body_drawings": 160,
     "rushes": 5,
     "mutual_finishes": 5,
-    "max_gap_px": 0.67,
+    "max_gap_px": 1.78,
     "max_timing_error_ms": 0.0009
   },
   "difficulties": {

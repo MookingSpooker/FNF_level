@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="steps-neon.png">
+  <SubTexture name="pose0000" x="30" y="15" width="329" height="417" frameX="-232" frameY="-285" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0001" x="476" y="52" width="372" height="380" frameX="-214" frameY="-322" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0002" x="907" y="92" width="441" height="339" frameX="-180" frameY="-363" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0003" x="1348" y="21" width="398" height="419" frameX="-204" frameY="-283" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0004" x="94" y="465" width="256" height="404" frameX="-247" frameY="-298" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0005" x="482" y="489" width="360" height="379" frameX="-220" frameY="-323" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0006" x="886" y="525" width="413" height="343" frameX="-194" frameY="-359" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0007" x="1362" y="460" width="365" height="410" frameX="-173" frameY="-292" frameWidth="800" frameHeight="800" />
+</TextureAtlas>

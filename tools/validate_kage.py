@@ -184,25 +184,35 @@ def outline(duel, masks, side, beat):
 def battle_sheets(props):
     sheets = []
     for i in range(10):
-        actor = props[f"clashActor{i}"]
-        path = MOD / "images" / actor["assetPath"]
-        assert actor["assetPath"] == props[f"clashTrail{i}"]["assetPath"]
         theme = ("neon","tide","grove","frost","ember")[i%5]
-        assert path.name == "rush-" + ("sumi-" if i<5 else "bf-") + theme
-        atlas = ET.parse(path.with_suffix(".xml")).getroot()
-        assert len(atlas) == 12 and atlas.get("imagePath") == path.name+".png"
-        with Image.open(path.with_suffix(".png")) as sheet:
-            ink = np.asarray(sheet.getchannel("A")) >= 128
         frames = []
-        for j, frame in enumerate(atlas):
-            assert frame.get("name") == f"pose{j:04d}"
-            x,y,w,h,dx,dy = [int(frame.get(k)) for k in ("x","y","width","height","frameX","frameY")]
-            cell = ink[y:y+h,x:x+w]
-            assert cell.shape == (h,w) and .15 < cell.mean() < .85
-            assert not (cell[[0,-1]].any() or cell[:,[0,-1]].any())
-            yy,xx = np.where(cell)
-            assert yy.max()-dy == 699
-            frames.append((xx-dx-400, yy-dy-700))
+        for prefix,total in (("clash",12),("step",8)):
+            actor = props[f"{prefix}Actor{i}"]
+            path = MOD / "images" / actor["assetPath"]
+            assert actor["assetPath"] == props[f"{prefix}Trail{i}"]["assetPath"]
+            name = "rush-" + ("sumi-" if i<5 else "bf-") if total==12 else "steps-"
+            assert path.name == name + theme
+            atlas = ET.parse(path.with_suffix(".xml")).getroot()
+            assert len(atlas) == total and atlas.get("imagePath") == path.name+".png"
+            with Image.open(path.with_suffix(".png")) as sheet:
+                ink = np.asarray(sheet.getchannel("A")) >= 128
+            for j, frame in enumerate(atlas):
+                if total==8 and j//4 != i//5:
+                    continue
+                assert frame.get("name") == f"pose{j:04d}"
+                x,y,w,h,dx,dy = [int(frame.get(k)) for k in ("x","y","width","height","frameX","frameY")]
+                assert 0<=-dx<=800-w and 0<=-dy<=800-h
+                cell = ink[y:y+h,x:x+w]
+                assert cell.shape == (h,w) and .15 < cell.mean() < .85
+                assert not cell[[0,-1]].any()
+                # Sumi's long scarf crosses the vertical cell boundary.
+                if total==8 and j in (2,3):
+                    assert cell[:,[0,-1]].sum()<45
+                else:
+                    assert not cell[:,[0,-1]].any()
+                yy,xx = np.where(cell)
+                assert yy.max()-dy == 699
+                frames.append((xx-dx-400, yy-dy-700))
         sheets.append(frames)
     return sheets
 
@@ -214,12 +224,13 @@ def check_fights(props):
     sheets = battle_sheets(props)
     assert len(rounds) == len(timeline["drops"]) == 5
     for name,p in props.items():
-        if name.startswith("clash"):
+        if name.startswith(("clash","step")):
             assert p["alpha"] == 0
             if name.startswith(("clashMeter","clashPip")):
                 assert p["scroll"] == [0,0] and p["zIndex"] > 400
     beat_ms = 60000 / timeline["bpm"]
-    gaps, errors = [], []
+    gaps, errors, grounded = [], [], []
+    plant_count = 0
     for track,drop in zip(rounds,timeline["drops"]):
         hits = track["hits"]
         assert len(hits) == len(drop["hits"])+1
@@ -233,11 +244,14 @@ def check_fights(props):
             keys = np.asarray(track[role])
             assert len(keys) == round((end+2/3)*rate)+1
             assert keys[0,1] == home and list(keys[-1,1:]) == [home,0,0]
-            assert 0 <= keys[:,0].min() and keys[:,0].max() < 12
+            assert 0 <= keys[:,0].min() and keys[:,0].max() < 16
+            assert {12,13,15}.issubset(keys[:,0])
+            grounded.append(keys[:,2]<=3)
+            assert grounded[-1].mean()>.80
             assert 0 <= keys[:,2].min() and keys[:,2].max() < 255
             assert np.max(np.linalg.norm(np.diff(keys[:,1:3],axis=0),axis=-1)) < 52
             if role == "bf":
-                assert keys[5,0] == 2 and keys[12,1] < 780
+                assert keys[5,0] == 13 and keys[12,1] < 780
             else:
                 assert keys[0,2] > 90 and keys[12,2] > 75
             # Contact, airborne recoil, landing, then a grounded handoff.
@@ -253,7 +267,17 @@ def check_fights(props):
             for side,role in enumerate(("sumi","bf")):
                 slot = side*5+theme-1
                 pose,x,h,a = track[role][round(hit["t"]*rate)]
-                assert pose in (4,5,6,9)
+                assert pose in (4,5,6,9,14,15)
+                assert hit["theme"]==theme
+                if pose==15:
+                    plant_count += 1
+                    index = round(hit["t"]*rate)
+                    plant = np.array(track[role][index-3:index+4])
+                    assert plant[0,0]==8 and np.all(plant[:,1:]==[x,0,0])
+                    for f in (8,12,15):
+                        sx,sy = sheets[slot][f]
+                        sole = np.median(sx[sy>=-8])*data["scales"][slot][f]
+                        assert abs(sole-(side*2-1)*28)<1, (slot,f,sole)
                 px,py = sheets[slot][pose]
                 scale = data["scales"][slot][pose]
                 # Project the contact point back into that costume's original ink.
@@ -264,7 +288,8 @@ def check_fights(props):
                 gaps.append(gap)
     assert max(errors) < .01
     return {"accents_per_drop": [len(r["hits"])-1 for r in rounds], "contacts":len(gaps)//2,
-            "full_body_drawings":sum(map(len,sheets)), "rushes":len(rounds), "mutual_finishes":len(rounds),
+            "grounded_percent":round(float(np.concatenate(grounded).mean()*100),2),
+            "planted_kicks":plant_count, "full_body_drawings":sum(map(len,sheets)), "rushes":len(rounds), "mutual_finishes":len(rounds),
             "max_gap_px":round(float(max(gaps)),2), "max_timing_error_ms":round(max(errors),4)}
 
 
@@ -368,7 +393,7 @@ def assets():
     for prop in stage["props"]:
         if prop["name"].startswith("outfit"):
             assert prop["zIndex"] == 201 and prop["alpha"] == 0
-        elif not prop["name"].startswith(("player", "dancer", "reply", "release", "mask", "body", "duel", "clash")):
+        elif not prop["name"].startswith(("player", "dancer", "reply", "release", "mask", "body", "duel", "clash", "step")):
             assert prop["zIndex"] < 100
         if not prop["assetPath"].startswith("#"):
             assert (MOD / "images" / (prop["assetPath"] + ".png")).is_file()

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="steps-ember.png">
+  <SubTexture name="pose0000" x="24" y="12" width="335" height="422" frameX="-227" frameY="-280" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0001" x="475" y="48" width="370" height="382" frameX="-215" frameY="-320" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0002" x="905" y="90" width="443" height="343" frameX="-179" frameY="-359" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0003" x="1348" y="17" width="401" height="425" frameX="-203" frameY="-277" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0004" x="91" y="459" width="267" height="412" frameX="-246" frameY="-290" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0005" x="481" y="482" width="360" height="385" frameX="-220" frameY="-317" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0006" x="887" y="514" width="415" height="356" frameX="-193" frameY="-346" frameWidth="800" frameHeight="800" />
+  <SubTexture name="pose0007" x="1361" y="459" width="368" height="412" frameX="-172" frameY="-290" frameWidth="800" frameHeight="800" />
+</TextureAtlas>
