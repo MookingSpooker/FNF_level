@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="clash-bf.png">
+  <SubTexture name="pose0000" x="114" y="21" width="294" height="484" frameX="-153" frameY="-58" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0001" x="513" y="35" width="473" height="398" frameX="-64" frameY="-144" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0002" x="1073" y="32" width="405" height="473" frameX="-98" frameY="-69" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0003" x="44" y="570" width="421" height="437" frameX="-90" frameY="-105" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0004" x="511" y="539" width="448" height="456" frameX="-76" frameY="-86" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0005" x="1006" y="605" width="514" height="331" frameX="-43" frameY="-211" frameWidth="600" frameHeight="560" />
+</TextureAtlas>

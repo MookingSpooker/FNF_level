@@ -9,13 +9,14 @@ from PIL import Image
 
 from kage_art import menu, scenery, MOD
 from kage_duel import opening
+from kage_fight import fighting
 from kage_chart import score, events, drop_cues, BPM, DIFFICULTIES, THEMES
 
 ROOT = MOD.parents[1]
 SOURCE = Path.home() / "Downloads/kage - gunbaou - APLMate.com.mp3"
 OGG = MOD / "songs/kage/Inst.ogg"
 SONG = MOD / "data/songs/kage"
-DIST = ROOT / "dist"
+DIST = ROOT / "dist/fighting"
 
 
 def write(path, data, compact=False):
@@ -162,6 +163,7 @@ def stage():
 
     fx = "stages/last-stop-fx/"
     opening(prop, write)
+    fighting(prop, write)
     distance = (.86, .95)
     prop("station", "stages/last-stop", -245, -201, 0, (1.23, 1.23), scroll=distance)
     for i, theme in enumerate(THEMES, 1):
@@ -223,8 +225,8 @@ def stage():
 
 def level():
     write("_polymod_meta.json", {
-        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.7.0",
-        "description": "Face Sumi across six moving stages in Kage by gunbaou.",
+        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.8.0",
+        "description": "Fighting Version. Face Sumi on the drops and build your combo aura in Kage by gunbaou.",
         "contributors": [{"name": "gunbaou", "role": "Music"},
                          {"name": "Leane + Codex", "role": "Level design, chart, artwork and integration"}],
         "license": "See CREDITS.md"
@@ -269,7 +271,7 @@ def chart():
 
 
 def package():
-    DIST.mkdir(exist_ok=True)
+    DIST.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(DIST / "kage-mod.zip", "w", zipfile.ZIP_DEFLATED) as out:
         for path in sorted(MOD.rglob("*")):
             if path.is_file():
@@ -301,4 +303,4 @@ if __name__ == "__main__":
     level()
     chart()
     package()
-    print("Built mods/kage, dist/kage-mod.zip and dist/kage.fnfc.")
+    print("Built mods/kage and the archive and chart in dist/fighting.")

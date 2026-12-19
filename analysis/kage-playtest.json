@@ -1,7 +1,28 @@
 {
   "engine": "FNF 0.8.4 Windows",
-  "mod": "kage-sumi 1.7.0",
-  "registration": [
+  "mod": "kage-sumi 1.8.0",
+  "fighting_version": {
+    "folder": "dist/Fighting_Version",
+    "mod_files_matched_package": 141,
+    "unchanged_from_1.7": ["charts", "song metadata", "drop cues", "music", "opening cues and audio"],
+    "log": "analysis/kage-v18-qa-native.log",
+    "mode": "Nightmare practice with bot play and downscroll in the separate copy",
+    "completed": true,
+    "observed": [
+      "Opening played through to the countdown. All five drops had fights, with the arrows and combo visible.",
+      "The badge sat between the receptors and reached 681 on the last sampled frame. The aura followed Boyfriend and changed color with the scene.",
+      "The singers returned to the station between fights. FNF reached Results with zero scored notes in bot play.",
+      "The temporary practice launcher was removed from the test copy. The playable package uses normal controls."
+    ],
+    "simulated": {
+      "command": "node tools/test_kage_fight.js",
+      "frames": 8430,
+      "fps": 60,
+      "checks": ["hit ratings", "miss and hold resets", "opponent and cancelled events", "charge at counts 1 through 687", "badge placement for both scroll directions", "full and reduced effects", "drop exit and meter cleanup"]
+    }
+  },
+  "previous_mod": "kage-sumi 1.7.0",
+  "registration_1.7": [
     "Song(kage)",
     "Level(kage)",
     "Song(energize)",
@@ -9,7 +30,7 @@
     "KageLastStopStage",
     "EnergizeDynamoStage"
   ],
-  "opening_test": {
+  "opening_test_1.7": {
     "mode": "Freeplay",
     "difficulty": "nightmare",
     "log": "analysis/kage-v17-fixed-native.log",

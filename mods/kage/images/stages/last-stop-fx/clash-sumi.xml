@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="clash-sumi.png">
+  <SubTexture name="pose0000" x="37" y="24" width="370" height="470" frameX="-115" frameY="-72" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0001" x="498" y="42" width="514" height="363" frameX="-43" frameY="-179" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0002" x="1030" y="31" width="476" height="463" frameX="-62" frameY="-79" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0003" x="23" y="566" width="432" height="430" frameX="-84" frameY="-112" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0004" x="474" y="533" width="444" height="397" frameX="-78" frameY="-145" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0005" x="1008" y="583" width="510" height="352" frameX="-45" frameY="-190" frameWidth="600" frameHeight="560" />
+</TextureAtlas>

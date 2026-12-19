@@ -6,6 +6,12 @@ The [song guide](https://funkincrew.github.io/funkin-modding-docs/02-custom-song
 
 The [character guide](https://funkincrew.github.io/funkin-modding-docs/03-custom-characters/03-02-creating-a-character.html) informs the Sparrow atlas and animation names. The six drawings share a foot baseline. Idle and dance animations reuse the relaxed poses. Each singing direction has a distinct illustration. The [stage guide](https://funkincrew.github.io/funkin-modding-docs/04-custom-stages/04-01-creating-a-stage.html) describes prop names, z-order and camera coordinates. The stage script uses the song clock for the eclipse, leaves and train. During gameplay, FNF handles all note input. The stage reads the cutscene button only during the opening.
 
+### Fighting Version · 1.8
+
+The [0.8.4 play state](https://github.com/FunkinCrew/Funkin/blob/v0.8.4/source/funkin/play/PlayState.hx#L2573-L2959) dispatches a hit event for both sides, including a `perfect` judgement during bot play. The stage filters by note ownership and counts the player's `sick`, `good` and `perfect` hits once per note head. The display has its own counter, since a Bad hit must clear it regardless of the native score rules. Only a penalized ghost press or a combo-breaking dropped sustain clears it. Neither the combo nor the fight changes gameplay state.
+
+The [fight compiler](../tools/kage_fight.py) converts drop accent times into two parallel pose tracks. The same song clock drives poses, brief contact effects and the existing ink wipes. Actor pivots stay at the shoes on the floor and move to the torso in the air. The validator projects each silhouette through those pivots and checks the distance to the spark. The charge ring follows Boyfriend's moving center and the five ticks use the HUD camera.
+
 ### Timing and verification
 
 The two opening kicks occupy one beat. The first full bar begins at 438.689 ms. Cross-correlation between repeated phrases 160 beats apart gives 136.77109 BPM. Chart timestamps use 136.771 BPM from time zero. The first three drops use a sixteenth-note fill on steps 10, 11 and 12 on Hard. The later kick pattern emphasizes steps 6, 10 and 14. Brief gaps follow the breaks in the recording.

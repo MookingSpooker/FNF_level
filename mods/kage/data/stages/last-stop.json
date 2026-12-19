@@ -794,6 +794,532 @@
       "alpha": 0
     },
     {
+      "name": "clashActor0",
+      "assetPath": "stages/last-stop-fx/clash-sumi",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 213,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail0",
+      "assetPath": "stages/last-stop-fx/clash-sumi",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 178,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashActor1",
+      "assetPath": "stages/last-stop-fx/clash-bf",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 214,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashTrail1",
+      "assetPath": "stages/last-stop-fx/clash-bf",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 179,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "clashStar",
+      "assetPath": "stages/last-stop-fx/clash-star",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 311,
+      "alpha": 0
+    },
+    {
+      "name": "clashGlow",
+      "assetPath": "stages/last-stop-fx/halo",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 113,
+      "alpha": 0
+    },
+    {
+      "name": "clashFlare",
+      "assetPath": "stages/last-stop-fx/clash-flare",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 114,
+      "alpha": 0
+    },
+    {
+      "name": "clashArc",
+      "assetPath": "stages/last-stop-fx/clash-flare",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 115,
+      "alpha": 0
+    },
+    {
+      "name": "clashFloor",
+      "assetPath": "stages/last-stop-fx/seal",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 13,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote0",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 116,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote1",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 117,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote2",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 118,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote3",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 119,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote4",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 120,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote5",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 121,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote6",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 122,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote7",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 123,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote8",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 124,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote9",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 125,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote10",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 126,
+      "alpha": 0
+    },
+    {
+      "name": "clashMote11",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 127,
+      "alpha": 0
+    },
+    {
+      "name": "clashMeter",
+      "assetPath": "stages/last-stop-fx/clash-meter",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "zIndex": 449,
+      "alpha": 0
+    },
+    {
+      "name": "clashPip0",
+      "assetPath": "stages/last-stop-fx/clash-pip",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "zIndex": 450,
+      "alpha": 0
+    },
+    {
+      "name": "clashPip1",
+      "assetPath": "stages/last-stop-fx/clash-pip",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "zIndex": 451,
+      "alpha": 0
+    },
+    {
+      "name": "clashPip2",
+      "assetPath": "stages/last-stop-fx/clash-pip",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "zIndex": 452,
+      "alpha": 0
+    },
+    {
+      "name": "clashPip3",
+      "assetPath": "stages/last-stop-fx/clash-pip",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "zIndex": 453,
+      "alpha": 0
+    },
+    {
+      "name": "clashPip4",
+      "assetPath": "stages/last-stop-fx/clash-pip",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "zIndex": 454,
+      "alpha": 0
+    },
+    {
       "name": "station",
       "assetPath": "stages/last-stop",
       "position": [

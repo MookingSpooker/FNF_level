@@ -4,6 +4,12 @@ param(
     [string]$Mod = 'energize'
 )
 $ErrorActionPreference = 'Stop'
+# On Fighting_Version, the default Kage target is the branch game copy.
+# Keep an explicitly supplied installation path available for custom builds.
+if ($Mod -eq 'kage' -and -not $PSBoundParameters.ContainsKey('GamePath')) {
+    & (Join-Path $PSScriptRoot 'Prepare-Fight.ps1')
+    return
+}
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $source = Join-Path $projectRoot "mods\$Mod"
 $metadata = Get-Content -LiteralPath (Join-Path $source '_polymod_meta.json') -Raw | ConvertFrom-Json

@@ -18,6 +18,18 @@
       "max": 2.72
     }
   },
+  "combat": {
+    "accents_per_drop": [
+      40,
+      40,
+      40,
+      40,
+      39
+    ],
+    "contacts": 194,
+    "max_gap_px": 6.06,
+    "max_timing_error_ms": 0.0009
+  },
   "difficulties": {
     "easy": {
       "player": 275,

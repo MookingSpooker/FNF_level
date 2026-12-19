@@ -1,25 +1,31 @@
 # Friday Night Funkin’ levels
 
-Both mods run side by side in the supplied Windows build of FNF 0.8.4. Restart any game session that predates installation. Both launchers open the game menu.
+On **Fighting_Version**, open **[Launch KAGE.cmd](Launch%20KAGE.cmd)** and select **Freeplay → Kage**. The first launch prepares a separate FNF 0.8.4 game folder at `dist\Fighting_Version` from the supplied game in Downloads. The original installation and the ENERGIZE launcher stay separate. Both copies use the same FNF profile and song ID, so controls, settings and scores can carry over.
 
 | Launcher | Freeplay | Story Mode |
 | --- | --- | --- |
 | [Launch KAGE.cmd](Launch%20KAGE.cmd) | Kage | KAGE: VS SUMI |
 | [Launch ENERGIZE.cmd](Launch%20ENERGIZE.cmd) | Energize | ENERGIZE: VS VOLT |
 
-## KAGE vs Sumi · 1.7
+## KAGE vs Sumi · Fighting Version 1.8
+
+The five drops are playable fights. Keep following the usual arrows as Sumi unleashes a shockwave and Boyfriend blocks. They trade punches, high kicks, aerial counters and a final clash before springing apart. Fight poses use the opening's streetwear with lighting and trails that change with the settings. Girlfriend switches costumes with each cut. The original charts, camera events, scene timing and recording are unchanged.
+
+**Build a combo.** Each Good or Sick hit adds one, including each note in a chord. Bad or worse, misses, penalized ghost presses and combo-breaking dropped holds clear the streak. The badge between the arrow lanes lights up at 1, 10, 25, 50 and 100. Boyfriend’s aura grows continuously as the count climbs. The badge and aura are visual effects. FNF still handles input, health and scoring.
+
+### Opening
 
 Kage’s drums and instrumental riff start with the fight at Last Stop. Sumi throws a double jab. Boyfriend slips the hook, counters, ducks low and springs into an uppercut. His taunt sets off Sumi’s red shockwave. The fight lasts **7.9 seconds**. The backing continues through the countdown to the first two kicks of the original song.
 
 **Press Z once to skip to the musical countdown** with the current keyboard bindings. If you’ve changed controls, use the button shown at the bottom right. A retry goes straight to the countdown. Leave the level and select it again to replay the scene. The chart editor bypasses the opening.
 
-Face Sumi, a fox-masked MC, at Last Stop. Boyfriend, Girlfriend and Sumi change outfits together on every scene cut. Look for Boyfriend’s cap emblem and Girlfriend’s tiny fox mask. The speaker rings change color with each outfit and pulse on the beat.
+Face Sumi, a fox-masked MC, at Last Stop. Look for Boyfriend’s cap emblem and Girlfriend’s tiny fox mask. The speaker rings change color with each outfit and pulse on the beat.
 
 Each drop opens in its own setting. A 160 ms ink stroke crosses the center on each scene change. Cuts alternate between two settings, starting roughly every two beats and accelerating to at most one per beat. Between drops, the trio returns to the sunset station in matching streetwear.
 
-Two beats before each of the five drops, the camera closes in on Sumi as he rises and draws light toward him. On the downbeat, his aura bursts outward in the new world’s colors. The camera pulls back in 219 ms. The shockwave fades within one beat, leaving a ring that follows Sumi until he lands. He nods on each scene change while his gestures follow his 512 notes. Both singers’ notes and the recording are unchanged from 1.4.
+Two beats before each of the five drops, the camera closes in on Sumi as he rises and draws light toward him. On the downbeat, his aura bursts outward in the new world’s colors. The camera pulls back in 219 ms. The shockwave fades within one beat, leaving a ring that follows Sumi until he lands. His light follows him across the stage while he fights.
 
-**For reduced motion**, turn off Flashing Lights in FNF. Each drop keeps its opening setting and outfits for the whole section. This disables the wipe, shake, aura burst, light pulses and extra camera moves. Sumi keeps a dim, steady aura with a smaller nod and no rising sparks. Disabling camera zoom also suppresses the custom camera moves.
+**For reduced motion**, turn off Flashing Lights in FNF. Each drop keeps its first setting and uses dimmer auras. This disables the wipe, shake, aura burst, light pulses, contact flashes, afterimages, rising sparks and extra camera moves. Both fighters still move on the beat. Disabling camera zoom also suppresses the custom camera moves.
 
 **Start on Normal** for the main rhythm on single keys. Hard adds short rolls and two-key accents. Erect and Nightmare build on Hard with more chords.
 
@@ -33,31 +39,34 @@ Two beats before each of the five drops, the camera closes in on Sumi as he rise
 
 The full 123.275-second recording of **kage by gunbaou** plays once through `Inst.ogg`. The vocals are part of the recording, so a miss cannot mute them separately. Two pickup kicks lead into 70 bars at 136.771 BPM.
 
-| Start | Setting and outfit | Nightmare rhythm |
+| Start | Opening setting | Nightmare rhythm |
 | --- | --- | --- |
-| 14.48 s | Neon rooftop and racing jacket | Four kicks, short drum roll and snare |
-| 35.53 s | Moonlit shrine and wave-patterned haori | Same lanes and doubles as the first drop |
-| 63.61 s | Bamboo grove and golden kimono | Same lanes and doubles again |
-| 91.69 s | Aurora and snow gear | Doubles follow the five syncopated kicks |
-| 107.48 s | Volcanic fortress and samurai armor | The fourth kick lands early, then the final response drops out |
+| 14.48 s | Neon rooftop | Four kicks, short drum roll and snare |
+| 35.53 s | Moonlit shrine | Same lanes and doubles as the first drop |
+| 63.61 s | Bamboo grove | Same lanes and doubles again |
+| 91.69 s | Aurora | Doubles follow the five syncopated kicks |
+| 107.48 s | Volcanic fortress | The fourth kick lands early, then the final response drops out |
 
 On Nightmare the first three drops repeat the same seven inputs every bar. Play **left+right, down+up, left+right, down, left, down+up, left+right**. The two singles lead straight into the fourth kick.
 
 ### Kage files and rebuild
 
-The installable archive is `dist/kage-mod.zip`. Extract its `kage` folder into the game's `mods` directory. Open `dist/kage.fnfc` in the chart editor with the mod installed to use Sumi and Last Stop.
+The launcher uses `dist/Fighting_Version/Funkin.exe`. To refresh this copy after editing the mod, run `tools\Prepare-Fight.ps1`. Its optional `-GamePath` specifies the source installation on first setup. `Install-Mod.ps1 -Mod kage` also refreshes this copy unless you explicitly supply an installation path. The branch produces `dist/fighting/kage-mod.zip` and `dist/fighting/kage.fnfc`. Extracting the archive into the original game would replace the original Kage mod.
 
 To edit the score, change [the phrase rows](tools/kage_chart.py). Each group of four characters represents one beat. Capitals mark the Normal rhythm and lowercase letters add Hard fills. Regenerating the archive replaces any edits made directly in `dist`.
 
 ```powershell
 .\.audio-venv\Scripts\python.exe tools\build_kage.py
-.\.audio-venv\Scripts\python.exe tools\validate_kage.py
-.\tools\Install-Mod.ps1 -Mod kage
+.\tools\Prepare-Fight.ps1
+.\.audio-venv\Scripts\python.exe tools\validate_kage.py --game dist\Fighting_Version
+node tools\test_kage_fight.js
 ```
 
-The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The installer defaults to ENERGIZE when called without `-Mod`.
+The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The Node test simulates hit ratings, miss events, aura growth and all five drops with full and reduced effects.
 
-Edit the [fight choreography](tools/kage_duel.py) to change the poses and shots. The build reuses the shipped `sounds/kage-duel.ogg`. To change the music or the impact timing, run `.\.audio-venv\Scripts\python.exe tools\kage_intro_audio.py` before rebuilding. Regenerating this audio uses the local 44.1 kHz stereo stems `drums.wav`, `other.wav` and `bass.wav` in `analysis/stems/kage/`.
+Edit [the five exchanges](tools/kage_fight.py) for the playable drops. Each letter in `ROUNDS` maps to a drum accent, independent of the notes. See the [new fight poses and prompts](art/KAGE-FIGHT.md).
+
+Edit the [opening choreography](tools/kage_duel.py) to change the poses and shots. The build reuses the shipped `sounds/kage-duel.ogg`. To change the music or the impact timing, run `.\.audio-venv\Scripts\python.exe tools\kage_intro_audio.py` before rebuilding. Regenerating this audio uses the local 44.1 kHz stereo stems `drums.wav`, `other.wav` and `bass.wav` in `analysis/stems/kage/`.
 
 See [timing checks](analysis/kage-validation.json), [native tests](analysis/kage-playtest.json), [fight animation and prompts](art/KAGE-EXCHANGES.md), [original opening art](art/KAGE-OPENING.md), [stage and Sumi art](art/KAGE.md), [Boyfriend and Girlfriend costumes](art/KAGE-CAST.md), [extra animation frames](art/KAGE-MOTION.md), [airborne outfits](art/KAGE-FLIGHT.md) and [credits](mods/kage/CREDITS.md).
 
