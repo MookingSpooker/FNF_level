@@ -157,19 +157,77 @@ def check_flight(props):
         assert not ink[~covered].any()
 
 
+def check_contacts(duel, masks):
+    """Match the two drawn silhouettes at contact and check room for each dodge."""
+    def outline(side, beat):
+        keys = duel[side]
+        i = max(i for i, k in enumerate(keys) if k["t"] <= beat)
+        key = keys[i].copy()
+        if key["t"] != beat:
+            # The dodging fighter may still be easing through the same cel.
+            assert key["curve"] == "smooth"
+            following = keys[i+1]
+            u = (beat - key["t"]) / (following["t"] - key["t"])
+            for name in ("angle", "height", "x"):
+                key[name] += (following[name]-key[name])*u*u*(3-2*u)
+        is_player = side == "bf"
+        scale = .91 if is_player else 1.02
+        x, y = masks[key["frame"] + (24 if is_player else 0)]
+        pivot = 220 if key["height"] > 0 else 0
+        y = y + pivot
+        angle = np.deg2rad(key["angle"] + np.sin(beat * 3.14159))
+        c, s = np.cos(angle)*scale, np.sin(angle)*scale
+        return (key["x"] + x*c - y*s,
+                870 - key["height"] - pivot*scale + x*s + y*c)
+
+    # The first five bursts must touch both hand-drawn fighters.
+    distances = []
+    for hit in duel["hits"][:5]:
+        for side in ("sumi", "bf"):
+            x, y = outline(side, hit["t"])
+            gap = np.min(np.hypot(x-hit["x"], y-hit["y"]))
+            assert gap <= 15, (side, hit["t"], gap)
+            distances.append(gap)
+
+    # On misses, compare silhouettes in horizontal strips above the knees.
+    for beat in (3, 5, 7, 7.125, 7.5):
+        edges = np.full((2, 256), 2000.)
+        for i, side in enumerate(("sumi", "bf")):
+            x, y = outline(side, beat)
+            np.minimum.at(edges[i], (y / 4).astype(int), x if i else -x)
+        assert np.min(edges[:, :173].sum(axis=0)) > 0, beat
+    return round(float(max(distances)), 2)
+
+
 def check_intro(props):
+    masks = {}
     duel = read("data/kage-duel.json")
     track = decode(MOD / "sounds/kage-duel.ogg", 2).reshape(-1, 2)
-    assert len(track) == round(duel["duration"] * RATE)
+    beat, fight = duel["beatSeconds"], duel["fightBeats"]
+    assert abs(beat - 60 / read("data/kage-drops.json")["bpm"]) < 1e-8
+    assert fight == 18 and duel["countdownBeats"] == 5
+    assert len(track) == round((fight + 5) * beat * RATE)
+    assert np.abs(track[[0, -1]]).max() < .02
+    assert all(np.mean(chunk**2)**.5 > .12 for chunk in np.array_split(track[round(fight*beat*RATE):], 5))
+    impacts = [hit["t"] for hit in duel["hits"]]
+    assert impacts == [2, 2.5, 4, 6, 8, 9.5, 15, 16]
+    cues = impacts + list(range(fight, fight+5))
+    errors = onset_errors(track.mean(axis=1), [b * beat * 1000 for b in cues])
+    assert errors["max"] < 10
+    for i in range(8):
+        assert props[f"duelActor{i}"]["assetPath"] == props[f"duelTrail{i}"]["assetPath"]
+    assert len([n for n in props if n.startswith("duelLine")]) == 12
     assert np.isfinite(track).all() and .5 < np.max(np.abs(track)) < 1
     for role in ("sumi", "bf"):
         keys = duel[role]
-        assert keys[0]["t"] == 0 and keys[-1]["t"] < duel["duration"]
-        assert set(k["frame"] for k in keys) == set(range(12))
+        assert keys[0]["t"] == 0 and keys[-1]["t"] < fight
+        assert set(k["frame"] for k in keys) == set(range(24))
+        exchanges = [k["t"] for k in keys if 1.5 <= k["t"] <= 8]
+        assert max(np.diff(exchanges))*beat < .12
         assert min(np.diff([k["t"] for k in keys])) > 0
         assert all(k["height"] >= 0 and 0 < k["x"] < 1400 for k in keys)
     for shot in duel["shots"]:
-        assert 0 <= shot["t"] + shot["duration"] <= duel["duration"]
+        assert 0 <= shot["t"] + shot["duration"] <= fight
     for name, p in props.items():
         if not name.startswith("duel"):
             continue
@@ -192,6 +250,13 @@ def check_intro(props):
             assert cell.shape == (h, w) and .15 < cell.mean() < .75
             assert not (cell[0].any() or cell[-1].any() or cell[:, 0].any() or cell[:, -1].any())
             assert np.where(cell)[0].max() + 1 - dy == 540
+            yy, xx = np.where(cell[::2, ::2])
+            slot = int(name.removeprefix("duelActor")) * 6 + i
+            masks[slot] = (2*xx - int(frame.get("frameX")) - 300, 2*yy - dy - 540)
+    max_gap = check_contacts(duel, masks)
+    return {"poses": len(masks), "max_distance_to_impact_px": max_gap, "keyframes": len(duel["sumi"]) + len(duel["bf"]),
+            "fight_s": round(fight*beat, 6), "countdown_s": round(5*beat, 6),
+            "impact_and_countdown_onset_error_ms": errors}
 
 
 def assets():
@@ -203,7 +268,7 @@ def assets():
     props = {p["name"]: p for p in stage["props"]}
     check_cast(props)
     check_flight(props)
-    check_intro(props)
+    intro = check_intro(props)
     assert len(props) == len(stage["props"])
     assert props["outfit0"]["assetPath"] == "characters/sumi-fox"
     assert len([n for n in props if n.startswith("weather")]) == 42
@@ -251,6 +316,7 @@ def assets():
         assert any(f.get("name").startswith(animation["prefix"]) for f in atlas)
     assert Image.open(MOD / "images/icons/icon-sumi-fox.png").size == (300, 150)
     assert Image.open(MOD / "images/freeplay/icons/sumi-foxpixel.png").size == (32, 32)
+    return intro
 
 
 def check_repeats(notes, bpm):
@@ -327,9 +393,9 @@ def check_camera(events):
 
 
 def validate(source, game):
-    assets()
+    intro = assets()
     audio, mix = audio_checks(source)
-    report = {"audio": audio, "difficulties": {}}
+    report = {"audio": audio, "opening": intro, "difficulties": {}}
     previous = set()
     opponent = None
     camera = None

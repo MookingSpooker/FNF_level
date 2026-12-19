@@ -7,11 +7,11 @@ Both mods run side by side in the supplied Windows build of FNF 0.8.4. Restart a
 | [Launch KAGE.cmd](Launch%20KAGE.cmd) | Kage | KAGE: VS SUMI |
 | [Launch ENERGIZE.cmd](Launch%20ENERGIZE.cmd) | Energize | ENERGIZE: VS VOLT |
 
-## KAGE vs Sumi · 1.6
+## KAGE vs Sumi · 1.7
 
-The fight at Last Stop runs for **11.6 seconds** before the countdown in Freeplay and Story Mode. Boyfriend ducks Sumi’s punch, lands an uppercut and laughs. Sumi’s eyes turn red and a shockwave knocks Boyfriend back into position.
+Kage’s drums and instrumental riff start with the fight at Last Stop. Sumi throws a double jab. Boyfriend slips the hook, counters, ducks low and springs into an uppercut. His taunt sets off Sumi’s red shockwave. The fight lasts **7.9 seconds**. The backing continues through the countdown to the first two kicks of the original song.
 
-**Press Z once to skip** with the current keyboard bindings. If you’ve changed controls, use the button shown at the bottom right. A retry goes straight to the countdown. Leave the level and select it again to replay the scene. The chart editor bypasses the opening.
+**Press Z once to skip to the musical countdown** with the current keyboard bindings. If you’ve changed controls, use the button shown at the bottom right. A retry goes straight to the countdown. Leave the level and select it again to replay the scene. The chart editor bypasses the opening.
 
 Face Sumi, a fox-masked MC, at Last Stop. Boyfriend, Girlfriend and Sumi change outfits together on every scene cut. Look for Boyfriend’s cap emblem and Girlfriend’s tiny fox mask. The speaker rings change color with each outfit and pulse on the beat.
 
@@ -57,9 +57,9 @@ To edit the score, change [the phrase rows](tools/kage_chart.py). Each group of 
 
 The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The installer defaults to ENERGIZE when called without `-Mod`.
 
-Edit the [fight choreography](tools/kage_duel.py) to change the poses and shots. Run `.\.audio-venv\Scripts\python.exe tools\kage_intro_audio.py` from the project root to regenerate the separate opening sounds before rebuilding.
+Edit the [fight choreography](tools/kage_duel.py) to change the poses and shots. The build reuses the shipped `sounds/kage-duel.ogg`. To change the music or the impact timing, run `.\.audio-venv\Scripts\python.exe tools\kage_intro_audio.py` before rebuilding. Regenerating this audio uses the local 44.1 kHz stereo stems `drums.wav`, `other.wav` and `bass.wav` in `analysis/stems/kage/`.
 
-See [timing checks](analysis/kage-validation.json), [native tests](analysis/kage-playtest.json), [opening art and prompts](art/KAGE-OPENING.md), [stage and Sumi art](art/KAGE.md), [Boyfriend and Girlfriend costumes](art/KAGE-CAST.md), [extra animation frames](art/KAGE-MOTION.md), [airborne outfits](art/KAGE-FLIGHT.md) and [credits](mods/kage/CREDITS.md).
+See [timing checks](analysis/kage-validation.json), [native tests](analysis/kage-playtest.json), [fight animation and prompts](art/KAGE-EXCHANGES.md), [original opening art](art/KAGE-OPENING.md), [stage and Sumi art](art/KAGE.md), [Boyfriend and Girlfriend costumes](art/KAGE-CAST.md), [extra animation frames](art/KAGE-MOTION.md), [airborne outfits](art/KAGE-FLIGHT.md) and [credits](mods/kage/CREDITS.md).
 
 ---
 

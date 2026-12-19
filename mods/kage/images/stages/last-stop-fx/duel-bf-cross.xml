@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="duel-bf-cross.png">
+  <SubTexture name="pose0000" x="0" y="0" width="512" height="512" frameX="-15" frameY="-51" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0001" x="512" y="0" width="512" height="512" frameX="-53" frameY="-54" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0002" x="1024" y="0" width="512" height="512" frameX="-46" frameY="-57" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0003" x="0" y="512" width="512" height="512" frameX="-37" frameY="-57" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0004" x="512" y="512" width="512" height="512" frameX="-62" frameY="-47" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0005" x="1024" y="512" width="512" height="512" frameX="-39" frameY="-61" frameWidth="600" frameHeight="560" />
+</TextureAtlas>

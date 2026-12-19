@@ -32,6 +32,34 @@
       ]
     },
     {
+      "name": "duelTrail0",
+      "assetPath": "stages/last-stop-fx/duel-sumi",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 170,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "duelActor1",
       "assetPath": "stages/last-stop-fx/duel-sumi-motion",
       "position": [
@@ -60,8 +88,36 @@
       ]
     },
     {
+      "name": "duelTrail1",
+      "assetPath": "stages/last-stop-fx/duel-sumi-motion",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 171,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "duelActor2",
-      "assetPath": "stages/last-stop-fx/duel-bf",
+      "assetPath": "stages/last-stop-fx/duel-sumi-jab",
       "position": [
         0,
         0
@@ -88,8 +144,36 @@
       ]
     },
     {
+      "name": "duelTrail2",
+      "assetPath": "stages/last-stop-fx/duel-sumi-jab",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 172,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "duelActor3",
-      "assetPath": "stages/last-stop-fx/duel-bf-motion",
+      "assetPath": "stages/last-stop-fx/duel-sumi-dodge",
       "position": [
         0,
         0
@@ -114,6 +198,474 @@
           "frameRate": 24
         }
       ]
+    },
+    {
+      "name": "duelTrail3",
+      "assetPath": "stages/last-stop-fx/duel-sumi-dodge",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 173,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelActor4",
+      "assetPath": "stages/last-stop-fx/duel-bf",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 209,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelTrail4",
+      "assetPath": "stages/last-stop-fx/duel-bf",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 174,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelActor5",
+      "assetPath": "stages/last-stop-fx/duel-bf-motion",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 210,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelTrail5",
+      "assetPath": "stages/last-stop-fx/duel-bf-motion",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 175,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelActor6",
+      "assetPath": "stages/last-stop-fx/duel-bf-slip",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 211,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelTrail6",
+      "assetPath": "stages/last-stop-fx/duel-bf-slip",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 176,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelActor7",
+      "assetPath": "stages/last-stop-fx/duel-bf-cross",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 212,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelTrail7",
+      "assetPath": "stages/last-stop-fx/duel-bf-cross",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 177,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "duelLine0",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 149,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine1",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 150,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine2",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 151,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine3",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 152,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine4",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 153,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine5",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 154,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine6",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 155,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine7",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 156,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine8",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 157,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine9",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 158,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine10",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 159,
+      "alpha": 0
+    },
+    {
+      "name": "duelLine11",
+      "assetPath": "stages/last-stop-fx/spark",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 160,
+      "alpha": 0
     },
     {
       "name": "duelCard0",

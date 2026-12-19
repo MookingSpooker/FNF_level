@@ -6,6 +6,18 @@
     "mono_correlation": 0.9999374,
     "measured_bpm": 136.77109
   },
+  "opening": {
+    "poses": 48,
+    "max_distance_to_impact_px": 1.0,
+    "keyframes": 154,
+    "fight_s": 7.896411,
+    "countdown_s": 2.193447,
+    "impact_and_countdown_onset_error_ms": {
+      "median": 0.65,
+      "p95": 2.53,
+      "max": 2.72
+    }
+  },
   "difficulties": {
     "easy": {
       "player": 275,

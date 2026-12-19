@@ -1,6 +1,6 @@
 {
   "engine": "FNF 0.8.4 Windows",
-  "mod": "kage-sumi 1.6.0",
+  "mod": "kage-sumi 1.7.0",
   "registration": [
     "Song(kage)",
     "Level(kage)",
@@ -10,6 +10,30 @@
     "EnergizeDynamoStage"
   ],
   "opening_test": {
+    "mode": "Freeplay",
+    "difficulty": "nightmare",
+    "log": "analysis/kage-v17-fixed-native.log",
+    "observed": [
+      "The first test stopped on the uppercut. Removing the local variable named length from the streaks function fixed the HScript conflict.",
+      "Three viewings in the corrected build reached gameplay. The log showed a single song start for each visit.",
+      "The recovery, shockwave, trails, return of the HUD and first notes were visible in the test window."
+    ],
+    "simulated": {
+      "method": "Executed the stage opening logic with type annotations removed and simulated engine objects.",
+      "cases": 120,
+      "fps": [24, 60, 144],
+      "skip_seconds": [0.3, 1.02, 1.95, 2.77, 3.55, 4.3, 5.63, 6.84, 7.71],
+      "checks": ["early input guard", "watch through", "seek to countdown", "pause and resume", "HUD and camera reset", "sound cleanup on song start", "missing audio", "reduced effects", "single countdown", "retry bypass"],
+      "separate_editor_bypass_check": true
+    }
+  },
+  "compared_with_1.6": {
+    "identical_charts_song_metadata_and_drop_cues": true,
+    "installed_files_matched_package": 132,
+    "new_files": 8,
+    "changed_files": ["CREDITS.md", "_polymod_meta.json", "data/stages/last-stop.json", "scripts/stages/last-stop.hxc", "data/kage-duel.json", "sounds/kage-duel.ogg"]
+  },
+  "opening_test_1.6": {
     "mode": "Freeplay",
     "difficulty": "nightmare",
     "log": "analysis/kage-v16-native.log",
@@ -96,6 +120,7 @@
     "v1.1": {"distinct_times": 263, "median_ms": 1.83, "p95_ms": 5.2}
   },
   "limits": [
+    "The 1.7 contact positions were refined after the native runs and checked against the sprite silhouettes. The new skip seek and pause logic were tested in simulation. The onset measurements describe the rendered Ogg, excluding device latency.",
     "The 1.6 native test covers the Freeplay opening and handoff. Retry and chart preview bypass were simulated. Story Mode was not separately exercised.",
     "Only Nightmare ran end to end in the 1.5 editor test. Bot Play does not test manual input or misses.",
     "The five charts were checked numerically. These tests do not measure perceived timing.",

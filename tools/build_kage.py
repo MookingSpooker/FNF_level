@@ -223,7 +223,7 @@ def stage():
 
 def level():
     write("_polymod_meta.json", {
-        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.6.0",
+        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.7.0",
         "description": "Face Sumi across six moving stages in Kage by gunbaou.",
         "contributors": [{"name": "gunbaou", "role": "Music"},
                          {"name": "Leane + Codex", "role": "Level design, chart, artwork and integration"}],

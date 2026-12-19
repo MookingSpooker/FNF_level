@@ -7,6 +7,6 @@ Leane and Codex designed the level. Codex authored the five charts, animation la
 
 ImageGen also drew Sumi’s six airborne costume sheets. Codex rigged the masks and bodies at the scarf and animated the aura, sparks and floor seal against the stage cut timings.
 
-The opening uses new fight poses and two illustrated close-ups from built-in ImageGen, based on the Last Stop costumes. Codex choreographed the scene and synthesized the chimes, voices, impacts and energy effects. SPAGHETTI’s stage script provided a reference for pausing the countdown and handling skip input.
+The opening uses new fight poses and two illustrated close-ups from built-in ImageGen, based on the Last Stop costumes. Codex choreographed the fight and arranged the opening from the drums and instrumental parts of the supplied recording of Kage by gunbaou. The voices, impacts and energy effects are synthesized. SPAGHETTI’s stage script provided a reference for pausing the countdown and handling skip input.
 
 The host installation supplies Friday Night Funkin’, Boyfriend and Girlfriend, the note style, effects and controls. The new outfits appear only on Kage’s Last Stop stage.

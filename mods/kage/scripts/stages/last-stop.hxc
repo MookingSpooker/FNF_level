@@ -65,6 +65,8 @@ class KageLastStopStage extends Stage
   var firstFrame = [0, 8, 14, 20, 26, 32];
   var duel:Dynamic;
   var duelActors:Array<FlxSprite> = [];
+  var trails:Array<FlxSprite> = [];
+  var speedLines:Array<FlxSprite> = [];
   var cards:Array<FlxSprite> = [];
   var bars:Array<FlxSprite> = [];
   var strike:FlxSprite;
@@ -140,7 +142,9 @@ class KageLastStopStage extends Stage
     hitTime = [-10000.0, -10000.0];
     holdTime = [0.0, 0.0];
     duel = Json.parse(Assets.getText(Paths.json('kage-duel')));
-    duelActors = collect('duelActor', 4);
+    duelActors = collect('duelActor', 8);
+    trails = collect('duelTrail', 8);
+    speedLines = collect('duelLine', 12);
     cards = collect('duelCard', 2);
     bars = collect('duelBar', 2);
     strike = getNamedProp('duelImpact');
@@ -149,7 +153,7 @@ class KageLastStopStage extends Stage
     otherShadow = getNamedProp('rightShadow');
     playedIntro = false;
     inIntro = false;
-    trace('KAGE 1.6 Last Stop ready');
+    trace('KAGE 1.7 Last Stop ready');
   }
 
   // Interrupt only the first countdown of a visit, never a retry or editor preview.
@@ -180,7 +184,7 @@ class KageLastStopStage extends Stage
     skipLabel.zIndex = 420;
     add(skipLabel);
     skipLabel.cameras = [play.camCutscene];
-    duelSound = FunkinSound.load(Paths.sound("kage-duel"), 0.88, false, false, true);
+    duelSound = FunkinSound.load(Paths.sound("kage-duel"), 0.92, false, false, true);
     drawDuel(0);
     trace('KAGE opening started');
   }
@@ -195,6 +199,32 @@ class KageLastStopStage extends Stage
     }
   }
 
+  // Keep the instrumental running under Ready / Set / Go. Release it at
+  // the engine's song boundary, including when a countdown was restarted.
+  override function onSongStart(event:ScriptEvent):Void
+  {
+    super.onSongStart(event);
+    stopDuelSound();
+  }
+
+  override function onSongRetry(event:SongRetryEvent):Void
+  {
+    super.onSongRetry(event);
+    stopDuelSound();
+  }
+
+  override function onPause(event:PauseScriptEvent):Void
+  {
+    super.onPause(event);
+    if (!event.eventCanceled && duelSound != null && duelSound.playing) duelSound.pause();
+  }
+
+  override function onResume(event:ScriptEvent):Void
+  {
+    super.onResume(event);
+    if (duelSound != null) duelSound.resume();
+  }
+
   override function onDestroy(event:ScriptEvent):Void
   {
     stopDuelSound();
@@ -207,8 +237,11 @@ class KageLastStopStage extends Stage
   {
     if (!inIntro) return;
     inIntro = false;
-    stopDuelSound();
+    // Skip straight to the same five-beat backing without the fight effects.
+    if (skipped && duelSound != null) duelSound.time = duel.fightBeats * duel.beatSeconds * 1000;
     for (actor in duelActors) actor.alpha = 0;
+    for (trail in trails) trail.alpha = 0;
+    for (line in speedLines) line.alpha = 0;
     for (card in cards) card.alpha = 0;
     for (bar in bars) bar.alpha = 0;
     for (effect in [strike, wave, light]) effect.alpha = 0;
@@ -244,11 +277,12 @@ class KageLastStopStage extends Stage
     introTime += elapsed;
     if (duelSound != null && duelSound.playing && duelSound.time > 0)
       introTime = Math.max(introTime - elapsed, duelSound.time * 0.001);
-    if (introTime >= duel.duration) finishDuel(false);
-    else drawDuel(introTime);
+    var beat = introTime / duel.beatSeconds;
+    if (beat >= duel.fightBeats) finishDuel(false);
+    else drawDuel(beat);
   }
 
-  function moveFighter(track:Dynamic, side:Int, t:Float):Void
+  function moveFighter(track:Dynamic, side:Int, t:Float, trail:Bool):Void
   {
     var n = 0;
     while (n + 1 < track.length && track[n+1].t <= t) n++;
@@ -265,7 +299,8 @@ class KageLastStopStage extends Stage
     var v = key.curve == 'rise' ? 1 - (1 - u) * (1 - u) : (key.curve == 'fall' ? u*u : k);
     var height = key.height + (next.height - key.height) * v;
     var x = key.x + (next.x - key.x) * (arc ? u : k);
-    var actor = duelActors[side * 2 + (key.frame >= 6 ? 1 : 0)];
+    var slot = side * 4 + Math.floor(key.frame / 6);
+    var actor = trail ? trails[slot] : duelActors[slot];
     actor.animation.frameIndex = key.frame % 6;
     var scale = side == 0 ? 1.02 : 0.91;
     var pivot = height > 0 ? 320 : 540;
@@ -274,7 +309,13 @@ class KageLastStopStage extends Stage
     actor.x = x - 300;
     actor.y = 870 - height - pivot - (540 - pivot) * scale;
     var laugh = side == 1 && key.frame == 5;
-    actor.angle = key.angle + (next.angle - key.angle) * k + (laugh ? 3.8 * Math.sin(t*32) : Math.sin(t*6));
+    actor.angle = key.angle + (next.angle - key.angle) * k + (laugh ? 3.2 * Math.sin(t*14) : Math.sin(t*3.14159));
+    if (trail)
+    {
+      actor.color = side == 0 ? 0xff52ffe6 : 0xffff6860;
+      actor.alpha = .27;
+      return;
+    }
     var floor = side == 0 ? shadow : otherShadow;
     floor.x = x - (side == 0 ? 210 : 179);
     floor.alpha = 1 - height / 275;
@@ -310,6 +351,31 @@ class KageLastStopStage extends Stage
     wave.alpha = 1 - ease(t);
   }
 
+  // A streak trails the opening dash, the missed swing, the launch and the blast.
+  // The strokes sit behind the fighters so the silhouettes stay readable.
+  function streaks(t:Float):Void
+  {
+    for (line in speedLines) line.alpha = 0;
+    if (!Preferences.flashingLights) return;
+    var burstStart = t >= 15 ? 15.0 : (t >= 8.53 ? 8.53 : (t >= 6.5 ? 6.5 : 1.32));
+    var burstSpan = t >= 15 ? 1.08 : (t >= 8.53 ? .98 : .84);
+    var direction = t >= 8.53 && t < 15 ? -1 : 1;
+    var burstX = t >= 15 ? 826 : (t >= 8.53 ? 477 : (t >= 6.5 ? 778 : 528));
+    var u = (t-burstStart)/burstSpan;
+    if (u < 0 || u >= 1) return;
+    for (i in 0...speedLines.length)
+    {
+      var line = speedLines[i];
+      var spread = (i * 177) % 540;
+      line.x = burstX - 16 + direction * ((u-.5)*1220 + spread - 270);
+      line.y = 233 + (i*149) % 585;
+      line.angle = 88 + (i % 3) * 2;
+      line.scale.set(.07 + .041*(i%3), 2 + (i%5) * .67);
+      line.color = i%3 == 0 ? 0xfffff7dd : (t < 8 ? 0xff63ffec : 0xffff7650);
+      line.alpha = Math.sin(u*3.14159) * .75;
+    }
+  }
+
   function drawDuel(t:Float):Void
   {
     var play = PlayState.instance;
@@ -319,40 +385,60 @@ class KageLastStopStage extends Stage
       var shot = duel.shots[nextShot];
       if (nextShot == 0 || (full && Preferences.zoomCamera))
       {
-        play.tweenCameraToPosition(shot.x, shot.y, shot.duration, FlxEase.sineInOut);
-        play.tweenCameraZoom(shot.zoom, shot.duration, true, FlxEase.sineInOut);
+        var seconds = shot.duration * duel.beatSeconds;
+        play.tweenCameraToPosition(shot.x, shot.y, seconds, FlxEase.sineInOut);
+        play.tweenCameraZoom(shot.zoom, seconds, true, FlxEase.sineInOut);
       }
       nextShot++;
     }
-    var rage = ease((t-6.38)/1.64) * (1-ease((t-9.46)/1.09));
-    var recoil = Math.max(0, 1-Math.abs(t-1.91)/0.2) + Math.max(0, 1-Math.abs(t-9.46)/0.32);
-    var shake = full ? (rage * 3 + recoil * 10) : 0;
-    backdrop(0, 0, 0, -1, true, Math.sin(t*87)*shake, Math.cos(t*62)*shake);
-    atmosphere(0, t*2, 0, rage);
+    var rage = ease((t-11)/2.5) * (1-ease((t-15)/1.62));
+    var recoil = 0.0;
+    strike.alpha = 0;
+    wave.alpha = 0;
+    for (hit in duel.hits)
+    {
+      var phase = (t-hit.t)/(hit.size > 2 ? 1.50 : .49);
+      if (phase >= 0 && phase < 1)
+      {
+        recoil = Math.min(1, hit.size) * (1-ease(phase*1.6));
+        collision(phase, hit.x, hit.y, hit.size, hit.size > 2 ? 0xffff4826 : 0xffffcd4a);
+      }
+    }
+    var shake = full ? (rage * 3 + recoil * 12) : 0;
+    backdrop(0, 0, 0, -1, true, Math.sin(t*38)*shake, Math.cos(t*28)*shake);
+    atmosphere(0, t, recoil, rage);
     dusk.alpha = 0.12 + 0.51 * rage;
     light.color = 0xffff281b;
     light.setPosition(-55, 226);
     light.alpha = rage * (full ? .90 : .47);
-    var glow = 0.68 + 0.62*rage + (full ? Math.sin(t*18)*0.07 : 0);
+    var pulse = 1-ease((t%1)*2.8);
+    var glow = 0.68 + 0.62*rage + (full ? pulse*.13 : 0);
     light.scale.set(glow, glow);
-    leds.alpha = 0.5 + 0.44 * rage;
-    dancers[0].animation.frameIndex = (t > 1.8 && t < 2.45) || t > 7.38 ? 5 : (t > 4 && t < 5.38 ? 4 : Math.floor(t * 4) % 4);
-    dancers[0].y = 186 - 5 * Math.abs(Math.sin(t*6));
+    leds.alpha = 0.52 + (full ? .22*pulse : 0) + .25*rage;
+    dancers[0].animation.frameIndex = (t >= 2 && t < 3) || t > 12.5 ? 5 : (t >= 8 && t < 10 ? 4 : Math.floor(t * 2) % 4);
+    dancers[0].y = 186 - 7 * Math.abs(Math.sin(t*3.14159));
+    streaks(t);
     for (actor in duelActors) actor.alpha = 0;
+    for (trail in trails) trail.alpha = 0;
+    if (full)
+    {
+      // Sample an earlier drawing rather than copying the current pose.
+      if ((t > 1.5 && t < 2.04) || (t > 2.88 && t < 3.17) || (t > 5.86 && t < 6.04)
+          || (t > 6.72 && t < 7.33) || (t > 8.61 && t < 9.48))
+        moveFighter(duel.sumi, 0, t-.14, true);
+      if ((t > 3.8 && t < 4.07) || (t > 4.83 && t < 5.08) || (t > 7.78 && t < 8)
+          || (t > 15.18 && t < 15.92))
+        moveFighter(duel.bf, 1, t-.14, true);
+    }
     outfits[0].alpha = 0;
     players[0].alpha = 0;
-    if (t < 10.54) moveFighter(duel.sumi, 0, t);
-    else sing(0, 0, 0, 0, t*2);
-    if (t < 10.72) moveFighter(duel.bf, 1, t);
-    else sing(1, 0, 0, 0, t*2);
-    strike.alpha = 0;
-    wave.alpha = 0;
-    collision((t-1.91)/.31, 861, 638, .83, 0xffffcd4a);
-    collision((t-4.81)/.26, 330, 854, .58, 0xffffb965);
-    collision((t-9.46)/.72, 305, 581, 3.24, 0xffff4826);
-    closeup(cards[0], (t-3.46)/.65, false);
-    closeup(cards[1], (t-8.04)/1.42, true);
-    var matte = 1 - ease((t-10.82)/.72);
+    if (t < 16.75) moveFighter(duel.sumi, 0, t, false);
+    else sing(0, 0, 0, 0, t);
+    if (t < 17.25) moveFighter(duel.bf, 1, t, false);
+    else sing(1, 0, 0, 0, t);
+    closeup(cards[0], (t-8)/.625, false);
+    closeup(cards[1], (t-13.5)/1.5, true);
+    var matte = 1 - ease((t-16.75)/1.17);
     bars[0].alpha = matte;
     bars[1].alpha = matte;
     skipLabel.alpha = matte;

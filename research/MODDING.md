@@ -36,6 +36,12 @@ The [stage script](../mods/kage/scripts/stages/last-stop.hxc) animates the fight
 
 Watching and skipping both call `finishDuel` to stop the sound, clear the overlays, recenter the camera and restore the HUD and pause controls. The first countdown sets `playedIntro` so that calling `startCountdown()` or retrying the song can’t restart the fight. Building the stage again resets the flag. Chart previews bypass the opening.
 
+### Faster fight and musical countdown in 1.7
+
+The [fight timeline](../tools/kage_duel.py) uses beats at 136.771 BPM for the pose changes, camera and hit accents. A typical action drawing lasts one eighth of a beat, about 55 ms. Brief holds give each impact weight. Trails use the pose sampled 0.14 beats earlier. The [validator](../tools/validate_kage.py) checks the ink near the five punch contacts and the space between the fighters during the dodges. Turning off Flashing Lights removes the afterimages, streaks and hit sparks.
+
+The [opening arrangement](../tools/kage_intro_audio.py) starts at the first drop in the separated drums and instrumental parts. It uses 23 beats so that the original song’s one-beat pickup completes the sixth bar. The fight takes 18 beats. [FNF 0.8.4’s PlayState](https://raw.githubusercontent.com/FunkinCrew/Funkin/v0.8.4/source/funkin/play/PlayState.hx) starts its countdown five beats before the first note. The same opening audio keeps playing under that countdown. Pressing the skip key seeks directly to beat 18. The stage releases the sound at song start, retry or exit. The music file used for scoring and both singers’ notes remain unchanged.
+
 The following implementation history applies to ENERGIZE.
 
 ## Engine identification
