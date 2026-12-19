@@ -75,6 +75,14 @@ class KageLastStopStage extends Stage
   var otherShadow:FlxSprite;
   var skipLabel:FlxText;
   var duelSound:FunkinSound;
+  var bouts:Array<FunkinSound> = [];
+  var sounding:Int = -1;
+  var resumeBout:Bool = false;
+  var victory:Dynamic;
+  var winner:FlxSprite;
+  var inVictory:Bool = false;
+  var won:Bool = false;
+  var winTime:Float = 0;
   var playedIntro:Bool = false;
   var inIntro:Bool = false;
   var introTime:Float = 0;
@@ -167,6 +175,11 @@ class KageLastStopStage extends Stage
     hitTime = [-10000.0, -10000.0];
     holdTime = [0.0, 0.0];
     duel = Json.parse(Assets.getText(Paths.json('kage-duel')));
+    victory = Json.parse(Assets.getText(Paths.json('kage-victory')));
+    winner = getNamedProp('duelVictory');
+    bouts = [];
+    for (i in 0...timeline.drops.length)
+      bouts.push(FunkinSound.load(Paths.sound("kage-bout-" + (i+1)), 1, false, false, false));
     duelActors = collect('duelActor', 8);
     trails = collect('duelTrail', 8);
     var fight = Json.parse(Assets.getText(Paths.json('kage-fight')));
@@ -206,7 +219,9 @@ class KageLastStopStage extends Stage
     otherShadow = getNamedProp('rightShadow');
     playedIntro = false;
     inIntro = false;
-    trace('KAGE 2.1 Fighting Version ready');
+    inVictory = false;
+    won = false;
+    trace('KAGE 2.2 Fighting Version ready');
   }
 
   // Interrupt only the first countdown of a visit, never a retry or editor preview.
@@ -264,6 +279,10 @@ class KageLastStopStage extends Stage
   override function onSongRetry(event:SongRetryEvent):Void
   {
     super.onSongRetry(event);
+    stopBout();
+    won = false;
+    inVictory = false;
+    winner.alpha = 0;
     clearMeter();
     leaveFight();
     stopDuelSound();
@@ -272,18 +291,29 @@ class KageLastStopStage extends Stage
   override function onPause(event:PauseScriptEvent):Void
   {
     super.onPause(event);
+    if (!event.eventCanceled && sounding >= 0 && bouts[sounding] != null && bouts[sounding].playing)
+    {
+      bouts[sounding].pause();
+      resumeBout = true;
+    }
     if (!event.eventCanceled && duelSound != null && duelSound.playing) duelSound.pause();
   }
 
   override function onResume(event:ScriptEvent):Void
   {
     super.onResume(event);
+    if (resumeBout && sounding >= 0) bouts[sounding].resume();
+    resumeBout = false;
     if (duelSound != null) duelSound.resume();
   }
 
   override function onDestroy(event:ScriptEvent):Void
   {
     stopDuelSound();
+    stopBout();
+    for (fx in bouts) if (fx != null) fx.destroy();
+    bouts = [];
+    inVictory = false;
     inIntro = false;
     meterLive = false;
     meterValue = null;
@@ -729,16 +759,182 @@ class KageLastStopStage extends Stage
     return step % 4;
   }
 
+  // Each drop has its own effects-only stem. Follow the same clock as the
+  // drawings. Start at the current offset on a seek, never replay missed hits.
+  function stopBout():Void
+  {
+    if (sounding >= 0 && bouts[sounding] != null) bouts[sounding].stop();
+    sounding = -1;
+    resumeBout = false;
+  }
+
+  function syncBout(index:Int, offset:Float):Void
+  {
+    if (!meterLive || index < 0)
+    {
+      stopBout();
+      return;
+    }
+    if (index != sounding)
+    {
+      stopBout();
+      sounding = index;
+      var fx = bouts[index];
+      if (fx != null) fx.play(true, Math.max(0,offset));
+      return;
+    }
+    var stem = bouts[index];
+    if (stem != null && stem.playing && Math.abs(stem.time-offset) > 65)
+      stem.time = Math.max(0,offset);
+  }
+
+  // The song has finished scoring. Hold the transition for one last
+  // exchange, then release the engine's own results path exactly once.
   override function onSongEnd(event:ScriptEvent):Void
   {
     super.onSongEnd(event);
+    if (inVictory)
+    {
+      event.cancel();
+      return;
+    }
+    stopBout();
     clearMeter();
     leaveFight();
+    var play = PlayState.instance;
+    if (won || play == null || play.isChartingMode || play.isMinimalMode || event.eventCanceled) return;
+    event.cancel();
+    inVictory = true;
+    winTime = 0;
+    nextShot = 0;
+    play.isInCutscene = true;
+    play.mayPauseGame = false;
+    play.camHUD.visible = false;
+    for (bar in bars) bar.cameras = [play.camCutscene];
+    winner.cameras = [play.camCutscene];
+    if (skipLabel != null)
+    {
+      skipLabel.visible = true;
+      skipLabel.alpha = 1;
+    }
+    lastScene = -1;
+    setTheme(0);
+    train.visible = false;
+    moon.alpha = 0;
+    for (glow in [halo, orbit, seal, shockwave, rays, echo]) glow.alpha = 0;
+    for (spark in sparks) spark.alpha = 0;
+    for (ring in ripples) ring.alpha = 0;
+    stopDuelSound();
+    duelSound = FunkinSound.load(Paths.sound("kage-victory"), 1, false, false, true);
+    drawVictory(0);
+    trace('KAGE victory started');
+  }
+
+  function drawVictory(t:Float):Void
+  {
+    var play = PlayState.instance;
+    var full = Preferences.flashingLights;
+    while (nextShot < victory.shots.length && t >= victory.shots[nextShot].t)
+    {
+      var shot = victory.shots[nextShot];
+      if (nextShot == 0 || (full && Preferences.zoomCamera))
+      {
+        var seconds = shot.duration * duel.beatSeconds;
+        play.tweenCameraToPosition(shot.x, shot.y, seconds, FlxEase.sineInOut);
+        play.tweenCameraZoom(shot.zoom, seconds, true, FlxEase.sineInOut);
+      }
+      nextShot++;
+    }
+    var card = t - victory.cardBeat;
+    if (card >= 0)
+    {
+      if (winner.alpha == 0) trace('KAGE victory card');
+      var fit = Math.max(1280/winner.frameWidth,720/winner.frameHeight);
+      winner.scale.set(fit,fit);
+      winner.setPosition(640-winner.frameWidth/2,360-winner.frameHeight/2);
+      winner.alpha = 1;
+      return;
+    }
+    var charge = ease((t-2.85)/1.07)*(1-ease((t-4)/.87));
+    var blast = 1-ease(Math.abs(t-4.1)/.50);
+    var shake = full ? 12*blast : 0;
+    backdrop(0,0,0,-1,true,shake*Math.sin(t*46),shake*Math.cos(t*32));
+    atmosphere(0,t,blast,charge);
+    dusk.alpha = .10 + (full ? .38*charge : 0);
+    for (bar in bars) bar.alpha = ease(t/.38);
+    light.color = 0xff52ffe6;
+    light.setPosition(589,256);
+    light.alpha = full ? .81*charge : .22*charge;
+    var radius = .68 + .46*charge + .43*blast;
+    light.scale.set(radius,radius);
+    leds.alpha = full ? .54+.45*(1-t%1) : .6;
+    dancers[0].animation.frameIndex = t >= 4 ? (t < 5.5 ? 3 : 4) : (t>1.5 ? 5 : 1);
+    dancers[0].y = 186 - 9*Math.pow(Math.sin(t*Math.PI),2);
+    dancers[0].angle = 2*Math.sin(t*Math.PI);
+    for (actor in duelActors) actor.alpha = 0;
+    for (trail in trails) trail.alpha = 0;
+    if (full && ((t>1.55 && t<2) || (t>2.69 && t<3.19) || (t>4.33 && t<5.4)))
+      moveFighter(victory.sumi,0,t-.126,true);
+    if (full && ((t>3.64 && t<4.2) || (t>4.39 && t<5.61) || t>7.72))
+      moveFighter(victory.bf,1,t-.126,true);
+    moveFighter(victory.sumi,0,t,false);
+    moveFighter(victory.bf,1,t,false);
+    strike.alpha = 0;
+    wave.alpha = 0;
+    clashStar.alpha = 0;
+    for (hit in victory.hits)
+    {
+      var phase = (t-hit.t)/(hit.t == 4 ? .88 : .43);
+      if (phase < 0 || phase >= 1 || !full) continue;
+      collision(phase,hit.x,hit.y,hit.size,hit.t == 4 ? 0xff76fff3 : 0xffffce64);
+      if (hit.t == 4)
+      {
+        clashStar.setPosition(hit.x-128,hit.y-128);
+        clashStar.color = 0xfffff9c9;
+        clashStar.scale.set(1.33,1.33);
+        clashStar.alpha = 1-ease(phase*1.6);
+      }
+    }
+  }
+
+  function updateVictory(elapsed:Float):Void
+  {
+    var play = PlayState.instance;
+    var skip = winTime > .20 && play.controls.CUTSCENE_ADVANCE;
+    winTime += elapsed;
+    // Allow a missing or stalled sound to fall back to the animation clock.
+    if (duelSound != null && duelSound.playing && Math.abs(duelSound.time*.001-winTime) < .10)
+      winTime = Math.max(winTime-elapsed*.25,duelSound.time*.001);
+    var beat = winTime/duel.beatSeconds;
+    if (!skip && beat < victory.beats)
+    {
+      drawVictory(beat);
+      return;
+    }
+    inVictory = false;
+    won = true;
+    stopDuelSound();
+    if (skipLabel != null) skipLabel.visible = false;
+    for (bar in bars) bar.alpha = 0;
+    for (actor in duelActors) actor.alpha = 0;
+    for (trail in trails) trail.alpha = 0;
+    for (effect in [strike,wave,clashStar,light,winner]) effect.alpha = 0;
+    shadow.x = 95;
+    otherShadow.x = 916;
+    shadow.alpha = 1;
+    otherShadow.alpha = 1;
+    play.isInCutscene = false;
+    play.mayPauseGame = true;
+    play.camHUD.visible = true;
+    if (skip) play.justUnpaused = true;
+    trace(skip ? 'KAGE victory skipped' : 'KAGE victory completed');
+    play.endSong(true);
   }
 
   override function onGameOver(event:ScriptEvent):Void
   {
     super.onGameOver(event);
+    stopBout();
     clearMeter();
     leaveFight();
     var bf = getBoyfriend();
@@ -1332,6 +1528,12 @@ class KageLastStopStage extends Stage
   {
     super.onUpdate(event);
     if (moon == null || train == null || timeline == null) return;
+    if (inVictory)
+    {
+      updateVictory(event.elapsed);
+      return;
+    }
+    if (won) return;
     if (inIntro)
     {
       updateDuel(event.elapsed);
@@ -1421,6 +1623,7 @@ class KageLastStopStage extends Stage
       }
     }
     var impact = Math.pow(Math.max(0, 1 - age / 165), 2);
+    syncBout(activeRound,entrance);
     if (activeRound < 0) leaveFight();
     setTheme(scene);
     illuminate(beat);

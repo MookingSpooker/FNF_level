@@ -13,4 +13,6 @@ For Fighting Version 2.0, built-in ImageGen drew 120 full-body fight poses using
 
 For 2.1, ImageGen drew 40 new footwork poses across the same five outfits. Codex lined up the support shoes, choreographed the steps, lunges and standing kicks, and timed the camera and shockwave to the last punch in each fight.
 
+For 2.2, Codex synthesized and mixed the impact sounds, choreographed the final exchange and composed the short victory tune. Built-in ImageGen drew the victory illustration from the existing Last Stop character sheets.
+
 The host installation supplies Friday Night Funkin’, Boyfriend and Girlfriend, the note style, effects and controls. The new outfits appear only on Kage’s Last Stop stage.

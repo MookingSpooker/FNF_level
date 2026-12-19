@@ -187,3 +187,97 @@ assert.deepEqual(zooms.map(z => z[0]), [1.24,.8]);
 ctx.clearMeter();
 assert(!ctx.meterLive && !ctx.streakCount && !ctx.comboGlow.alpha && !ctx.meterValue.visible);
 console.log('Passed judgement, reset, charge and fight checks across', frames, 'simulated frames.');
+
+// Exercise the actual stage hooks without modifying a save file.
+const log = [];
+function sound() {
+  return {
+    playing:false, time:0, starts:0,
+    play(force, ms) { this.starts++; this.time=ms; this.playing=true; },
+    stop() { this.playing=false; this.time=0; },
+    pause() { this.playing=false; },
+    resume() { this.playing=true; },
+    destroy() { this.destroyed=true; }
+  };
+}
+const win = JSON.parse(read('data/kage-victory.json'));
+const play = ctx.PlayState.instance;
+Object.assign(ctx, {
+  trace: msg => log.push(msg), bouts: rounds.map(sound), sounding:-1, resumeBout:false, duelSound:null,
+  duel:{beatSeconds:60/timeline.bpm}, victory:win, inVictory:false, won:false, winTime:0,
+  nextShot:0, winner:{...sprite(), frameWidth:1672,frameHeight:941},
+  skipLabel:sprite(), bars:group(2), dancers:group(6), trails:group(8), light:sprite(),
+  rays:sprite(), echo:sprite(), shockwave:sprite(), train:sprite(), moon:sprite(), dusk:sprite(), leds:sprite(),
+  backdrop(){}, atmosphere(){}, setTheme(){}, Paths:{sound:n=>n},
+  FunkinSound:{load(){return {...sound(),playing:true};}}
+});
+const event = () => ({eventCanceled:false,cancel(){this.eventCanceled=true;}});
+let results=0;
+Object.assign(play, {
+  controls:{CUTSCENE_ADVANCE:false}, camHUD:{visible:true}, camCutscene:{}, mayPauseGame:true,
+  endSong() {
+    const followup=event();
+    ctx.onSongEnd(followup);
+    assert(!followup.eventCanceled);
+    results++;
+  }
+});
+const methods = ['onSongEnd','drawVictory','updateVictory','stopDuelSound','stopBout',
+  'syncBout','onPause','onResume','onSongRetry','moveFighter'];
+require('node:vm').runInNewContext(methods.map(body).join('\n'), ctx);
+ctx.meterLive = true;
+for (let i=0;i<5;i++) {
+  const stem=ctx.bouts[i];
+  ctx.syncBout(i,212);
+  assert(stem.playing && stem.time===212);
+  ctx.syncBout(i,220);
+  assert.equal(stem.time,212);
+  ctx.syncBout(i,828);
+  assert.equal(stem.time,828);
+  ctx.onPause(event());
+  assert(!stem.playing);
+  ctx.onResume(event());
+  assert(stem.playing && stem.starts===1);
+  ctx.syncBout(-1,0);
+  assert(!stem.playing && ctx.sounding===-1);
+}
+ctx.syncBout(0,0);
+ctx.onSongRetry(event());
+assert(!ctx.bouts[0].playing);
+for (const flag of ['isChartingMode','isMinimalMode']) {
+  play[flag]=true;
+  const e=event();
+  ctx.onSongEnd(e);
+  assert(!e.eventCanceled && !ctx.inVictory);
+  play[flag]=false;
+}
+for (const fps of [24,60,144]) for (const full of [true,false]) {
+  for (const skipAt of [null,.02,.58,2.1,4.2]) {
+    const prior=results;
+    ctx.onSongRetry(event());
+    ctx.Preferences.flashingLights=full;
+    ctx.Preferences.zoomCamera=full;
+    const e=event();
+    ctx.onSongEnd(e);
+    assert(e.eventCanceled && ctx.inVictory && !play.camHUD.visible);
+    const duplicate=event();
+    ctx.onSongEnd(duplicate);
+    assert(duplicate.eventCanceled);
+    const audio=ctx.duelSound;
+    let card=false;
+    for (let frame=0;frame<6*fps && ctx.inVictory;frame++) {
+      const t=frame/fps;
+      play.controls.CUTSCENE_ADVANCE = skipAt!=null && t>=skipAt && t<skipAt+.08;
+      if (full) audio.time=(frame+1)*1000/fps;
+      else audio.playing=false;
+      ctx.updateVictory(1/fps);
+      if (ctx.winner.alpha) card=true;
+      if (ctx.inVictory) assert.equal(ctx.duelActors.filter(a=>a.alpha).length,2);
+    }
+    assert.equal(card,skipAt==null || skipAt<.2 || skipAt>3.51);
+    assert.equal(results,prior+1);
+    assert(audio.destroyed && !ctx.inVictory && ctx.won && !play.isInCutscene);
+    assert(!ctx.winner.alpha && !ctx.skipLabel.visible && play.camHUD.visible && play.mayPauseGame);
+  }
+}
+console.log('Passed five audio tracks and',results,'watch/skip and Results transitions.');

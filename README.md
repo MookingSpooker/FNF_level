@@ -7,11 +7,15 @@ On **Fighting_Version**, open **[Launch KAGE.cmd](Launch%20KAGE.cmd)** and selec
 | [Launch KAGE.cmd](Launch%20KAGE.cmd) | Kage | KAGE: VS SUMI |
 | [Launch ENERGIZE.cmd](Launch%20ENERGIZE.cmd) | Energize | ENERGIZE: VS VOLT |
 
-## KAGE vs Sumi · Fighting Version 2.1
+## KAGE vs Sumi · Fighting Version 2.2
 
 At each of the five drops, Boyfriend rushes Sumi while he’s still levitating. The first punch lands half a beat later. Follow the usual arrows as they trade punches, kicks and aerial counters. Both fighters and Girlfriend change outfits with each scene. Watch the fighters step into low punches and pivot on one foot for side kicks. Downscroll framing gives their footwork more room above the arrows.
 
 On the last accent, the camera closes in on their fists for a split second. A shockwave expands from the hit as the camera pulls wide and the fighters fly back to opposite ends of the station. They change back to the opening’s streetwear in midair, land, then return to their microphones. The charts, scene timing and recording are unchanged.
+
+Punches have a short glove crack. Kicks add a lower thud and the swish of a shoe. The last double punch in each drop gets a wider boom that follows the shockwave. The five effects tracks play alongside the original song.
+
+**After the last note**, Boyfriend gets one more exchange with Sumi before Results. His winning counter leads to a short victory tune and an illustrated finish. The scene lasts 5.26 seconds. Use the same skip button as the opening to go straight to Results.
 
 **Build a combo.** Each Good or Sick hit adds one, including each note in a chord. Bad or worse, misses, penalized ghost presses and combo-breaking dropped holds clear the streak. The badge between the arrow lanes lights up at 1, 10, 25, 50 and 100. Boyfriend’s aura grows continuously as the count climbs. The badge and aura are visual effects. FNF still handles input, health and scoring.
 
@@ -67,6 +71,8 @@ node tools\test_kage_fight.js
 The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The Node test simulates hit ratings, miss events, aura growth and all five drops. It checks costumes, camera changes, shockwaves and landing poses at 24, 60 and 144 fps with full and reduced effects.
 
 Edit [the five exchanges](tools/kage_fight.py) for the playable drops. Each letter in `ROUNDS` maps to a drum accent, independent of the notes. See the [new fight poses and prompts](art/KAGE-RUSH.md).
+
+Edit [fight audio](tools/kage_foley.py) to change the mix and [victory choreography](tools/kage_victory.py) to retime the ending. The build renders both independently of the song and the opening.
 
 Edit the [opening choreography](tools/kage_duel.py) to change the poses and shots. The build reuses the shipped `sounds/kage-duel.ogg`. To change the music or the impact timing, run `.\.audio-venv\Scripts\python.exe tools\kage_intro_audio.py` before rebuilding. Regenerating this audio uses the local 44.1 kHz stereo stems `drums.wav`, `other.wav` and `bass.wav` in `analysis/stems/kage/`.
 

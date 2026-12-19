@@ -9,6 +9,8 @@ from PIL import Image
 
 from kage_art import menu, scenery, MOD
 from kage_duel import opening
+from kage_foley import render_bouts, render_victory
+from kage_victory import victory
 from kage_fight import fighting
 from kage_chart import score, events, drop_cues, BPM, DIFFICULTIES, THEMES
 
@@ -164,6 +166,7 @@ def stage():
     fx = "stages/last-stop-fx/"
     opening(prop, write)
     fighting(prop, write)
+    victory(prop, write)
     distance = (.86, .95)
     prop("station", "stages/last-stop", -245, -201, 0, (1.23, 1.23), scroll=distance)
     for i, theme in enumerate(THEMES, 1):
@@ -225,7 +228,7 @@ def stage():
 
 def level():
     write("_polymod_meta.json", {
-        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "2.1.0",
+        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "2.2.0",
         "description": "Fighting Version. Fight Sumi across five worlds and build your combo aura in Kage by gunbaou.",
         "contributors": [{"name": "gunbaou", "role": "Music"},
                          {"name": "Leane + Codex", "role": "Level design, chart, artwork and integration"}],
@@ -300,6 +303,8 @@ if __name__ == "__main__":
     motion_atlases()
     flight_atlases()
     stage()
+    render_bouts(json.loads((MOD / "data/kage-fight.json").read_text())["rounds"])
+    render_victory()
     level()
     chart()
     package()

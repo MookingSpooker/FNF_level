@@ -314,6 +314,67 @@ def check_contacts(duel, masks):
     return round(float(max(distances)), 2)
 
 
+def check_victory(props, masks, beat):
+    win = read("data/kage-victory.json")
+    assert win["cardBeat"] == 8 and win["beats"] == 12
+    assert props["duelVictory"]["zIndex"] > props["duelBar0"]["zIndex"]
+    with Image.open(MOD / "images" / (props["duelVictory"]["assetPath"]+".png")) as card:
+        assert abs(card.width/card.height-16/9)<.01
+    for side in ("sumi","bf"):
+        keys = win[side]
+        assert keys[0]["t"]==0 and keys[-1]["t"]==win["cardBeat"]
+        assert min(np.diff([k["t"] for k in keys]))>0
+        assert all(0<=k["frame"]<24 and k["height"]>=0 for k in keys)
+        for hit in win["hits"][:2]:
+            x,y = outline(win,masks,side,hit["t"])
+            assert np.min(np.hypot(x-hit["x"],y-hit["y"]))<=15
+    assert win["sumi"][-1]["frame"]==4 and win["bf"][-1]["frame"]==4
+    cue = decode(MOD / "sounds/kage-victory.ogg",2).reshape(-1,2)
+    assert len(cue)==round(win["beats"]*beat*RATE)
+    assert .3 < abs(cue).max() < .9
+    errors = onset_errors(cue.mean(axis=1),[h["t"]*beat*1000 for h in win["hits"]])
+    assert errors["max"]<12
+    return {"duration_s":round(beat*win["beats"],3),"card_at_s":round(beat*win["cardBeat"],3),
+            "impact_error_ms":errors}
+
+
+def check_foley():
+    timeline = read("data/kage-drops.json")
+    rounds = read("data/kage-fight.json")["rounds"]
+    music = decode(OGG,2).reshape(-1,2)
+    beat = 60/timeline["bpm"]
+    regular, finishes, levels, errors = [], [], [], []
+    def relative_db(foley, song):
+        return float(10*np.log10(np.mean(foley**2)/np.mean(song**2)))
+
+    for i,(drop,r) in enumerate(zip(timeline["drops"],rounds),1):
+        fx = decode(MOD / f"sounds/kage-bout-{i}.ogg",2).reshape(-1,2)
+        assert len(fx)==round((r["end"]+2/3)*beat*RATE)
+        assert np.isfinite(fx).all() and abs(fx).max()<.6
+        start = round(drop["start"]*RATE/1000)
+        song = music[start:start+len(fx)]
+        levels.append(relative_db(fx,song))
+        times = [hit["t"]*beat for hit in r["hits"][1:]]
+        errors.append(onset_errors(fx.mean(axis=1),np.array(times)*1000)["max"])
+        for j,t in enumerate(times):
+            # First 100 ms of the same stereo passage in both recordings.
+            sample = round(t*RATE)
+            window = slice(sample,sample+RATE//10)
+            db = relative_db(fx[window],song[window])
+            if j==len(times)-1:
+                finishes.append(db)
+            else:
+                regular.append(db)
+    assert len(regular)==194 and len(finishes)==5
+    assert max(errors)<12 and max(levels)<-18
+    assert -21<min(regular) and max(regular)<-12
+    assert -13<min(finishes) and max(finishes)<-9
+    return {"impacts":len(regular)+len(finishes),"max_onset_error_ms":max(errors),
+            "effects_vs_music_db":[round(db,2) for db in levels],
+            "median_hit_vs_music_db":round(float(np.median(regular)),2),
+            "finish_vs_music_db":[round(db,2) for db in finishes]}
+
+
 def check_intro(props):
     masks = {}
     duel = read("data/kage-duel.json")
@@ -369,7 +430,7 @@ def check_intro(props):
             slot = int(name[-1])*6 + i
             masks[slot] = (2*xx - int(frame.get("frameX")) - 300, 2*yy - dy - 540)
     max_gap = check_contacts(duel, masks)
-    return check_fights(props), {"poses": len(masks), "max_distance_to_impact_px": max_gap, "keyframes": len(duel["sumi"]) + len(duel["bf"]),
+    return check_fights(props), check_victory(props,masks,beat), {"poses": len(masks), "max_distance_to_impact_px": max_gap, "keyframes": len(duel["sumi"]) + len(duel["bf"]),
             "fight_s": round(fight*beat, 6), "countdown_s": round(5*beat, 6),
             "impact_and_countdown_onset_error_ms": errors}
 
@@ -383,7 +444,7 @@ def assets():
     props = {p["name"]: p for p in stage["props"]}
     check_cast(props)
     check_flight(props)
-    combat, intro = check_intro(props)
+    combat, victory, intro = check_intro(props)
     assert len(props) == len(stage["props"])
     assert props["outfit0"]["assetPath"] == "characters/sumi-fox"
     assert len([n for n in props if n.startswith("weather")]) == 42
@@ -431,7 +492,7 @@ def assets():
         assert any(f.get("name").startswith(animation["prefix"]) for f in atlas)
     assert Image.open(MOD / "images/icons/icon-sumi-fox.png").size == (300, 150)
     assert Image.open(MOD / "images/freeplay/icons/sumi-foxpixel.png").size == (32, 32)
-    return intro, combat
+    return intro, combat, victory
 
 
 def check_repeats(notes, bpm):
@@ -508,9 +569,10 @@ def check_camera(events):
 
 
 def validate(source, game):
-    intro, combat = assets()
+    intro, combat, victory = assets()
     audio, mix = audio_checks(source)
-    report = {"audio": audio, "opening": intro, "combat": combat, "difficulties": {}}
+    report = {"audio": audio, "opening": intro, "combat": combat,
+              "foley":check_foley(), "victory":victory, "difficulties": {}}
     previous = set()
     opponent = None
     camera = None

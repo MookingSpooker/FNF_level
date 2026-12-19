@@ -2346,6 +2346,24 @@
       "alpha": 0
     },
     {
+      "name": "duelVictory",
+      "assetPath": "stages/last-stop-fx/duel-victory",
+      "position": [
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0,
+        0
+      ],
+      "zIndex": 415,
+      "alpha": 0
+    },
+    {
       "name": "station",
       "assetPath": "stages/last-stop",
       "position": [
