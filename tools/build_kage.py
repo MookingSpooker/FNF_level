@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
+from PIL import Image
 
 from kage_art import menu, scenery, MOD
 from kage_chart import score, events, drop_cues, BPM, DIFFICULTIES, THEMES
@@ -95,38 +96,84 @@ def cast_atlases():
             ET.ElementTree(atlas).write(path.with_suffix(".xml"), encoding="utf-8", xml_declaration=True)
 
 
+def motion_atlases():
+    # Use the shoe line to align each recovery drawing with its attack pose.
+    # The ink bounds vary slightly between jackets, scarves and high tops.
+    for theme in ["station", *THEMES]:
+        for role in ("bf", "sumi"):
+            path = MOD / "images/characters" / f"follow-{role}-{theme}"
+            atlas = ET.Element("TextureAtlas", imagePath=path.name + ".png")
+            with Image.open(path.with_suffix(".png")) as image:
+                alpha = image.getchannel("A")
+                for i in range(6):
+                    row, col = divmod(i, 3)
+                    x, y = col * 512, row * 512
+                    # Measure only. No sprite pixels are resampled or rewritten.
+                    shoes = alpha.crop((x, y + 453, x + 512, y + 512))
+                    left, _, right, sole = shoes.point(lambda a: 255 if a >= 96 else 0).getbbox()
+                    center = (left + right) // 2
+                    if role == "bf" and i == 4:
+                        center += 13
+                    baseline = 528 if role == "bf" else 534
+                    ET.SubElement(atlas, "SubTexture", name=f"pose{i:04d}", x=str(x), y=str(y),
+                                  width="512", height="512", frameX=str(center - 300),
+                                  frameY=str(453 + sole - baseline), frameWidth="600", frameHeight="560")
+            ET.indent(atlas)
+            ET.ElementTree(atlas).write(path.with_suffix(".xml"), encoding="utf-8", xml_declaration=True)
+    atlas = ET.Element("TextureAtlas", imagePath="weather.png")
+    for i in range(6):
+        ET.SubElement(atlas, "SubTexture", name=f"pose{i:04d}", x=str(i * 64), y="0", width="64", height="64")
+    ET.indent(atlas)
+    ET.ElementTree(atlas).write(MOD / "images/stages/last-stop-fx/weather.xml", encoding="utf-8", xml_declaration=True)
+
+
 def stage():
     props = []
 
-    def prop(name, asset, x, y, z, scale=(1, 1), alpha=1):
+    def prop(name, asset, x, y, z, scale=(1, 1), alpha=1, scroll=(1, 1), frames=None):
         props.append({"name": name, "assetPath": asset, "position": [x, y],
-                      "scale": scale, "scroll": [1, 1], "zIndex": z, "alpha": alpha})
+                      "scale": scale, "scroll": scroll, "zIndex": z, "alpha": alpha})
+        if frames:
+            props[-1].update(animType="sparrow", danceEvery=0, startingAnimation="idle",
+                             animations=[{"name": "idle", "prefix": frames, "frameRate": 24}])
 
     fx = "stages/last-stop-fx/"
-    prop("station", "stages/last-stop", -245, -201, 0, (1.23, 1.23))
+    distance = (.86, .95)
+    prop("station", "stages/last-stop", -245, -201, 0, (1.23, 1.23), scroll=distance)
     for i, theme in enumerate(THEMES, 1):
-        prop(f"scene{i}", f"stages/kage-{theme}", -245, -201, 0, (1.23, 1.23), 0)
-        prop(f"outfit{i}", f"characters/sumi-{theme}", 5, 332, 201, alpha=0)
-        props[-1].update(animType="sparrow", danceEvery=0, startingAnimation="idle",
-                         animations=[{"name": "idle", "prefix": "idle", "frameRate": 24}])
+        prop(f"scene{i}", f"stages/kage-{theme}", -245, -201, 0, (1.23, 1.23), 0, distance)
     write("data/kage-drops.json", {"bpm": BPM, "drops": drop_cues()})
     prop("dusk", "#16122E", -245, -201, 1, (1890, 1260), .09)
-    prop("moon", fx + "eclipse", 517, 91, 2, alpha=0)
-    prop("train", fx + "train", -800, 477, 3)
+    prop("moon", fx + "eclipse", 517, 91, 2, alpha=0, scroll=distance)
+    prop("train", fx + "train", -800, 477, 3, scroll=distance)
+    prop("brush", fx + "brush", 0, -40, 8, alpha=0, scroll=distance)
+    prop("edge", fx + "edge", 0, -40, 9, alpha=0, scroll=distance)
+    for i, center in enumerate((305, 1095)):
+        prop(f"beam{i}", fx + "beam", center - 128, -120, 6, alpha=0, scroll=(.94, .97))
+        prop(f"pool{i}", fx + "pool", center - 270, 821, 10, alpha=0)
+        prop(f"ripple{i}", fx + "ripple", center - 300, 815, 11, alpha=0)
+    for i in range(42):
+        depth = .77 + (i % 3) * .19
+        scale = .26 + .12 * (i % 3)
+        prop(f"weather{i}", fx + "weather", -400, -100, 7 if i % 3 != 2 else 97,
+             (scale, scale), 0, (depth, depth), "pose")
     prop("leftShadow", fx + "shadow", 95, 834, 4)
     prop("centerShadow", fx + "shadow", 493, 768, 4)
     prop("rightShadow", fx + "shadow", 916, 841, 4, (.85, .85))
     prop("cabinet", fx + "cabinet", 408, 498, 98)
     prop("leds", fx + "leds", 408, 498, 99)
     for i, theme in enumerate(["station", *THEMES]):
+        base = "fox" if i == 0 else theme
+        prop(f"outfit{i}", f"characters/sumi-{base}", 5, 342, 201, alpha=0, frames="idle")
         for name, role, x, y, z, scale, baseline in [
             ("player", "bf", 1095, 878, 301, .9, 528),
+            ("reply", "follow-sumi", 305, 870, 202, 1, 534),
+            ("release", "follow-bf", 1095, 878, 302, .9, 528),
             ("dancer", "gf", 700, 514, 101, .8, 384),
         ]:
-            prop(f"{name}{i}", f"characters/kage-{role}-{theme}",
-                 x - 300 * scale, round(y - baseline * scale, 2), z, (scale, scale), 0)
-            props[-1].update(animType="sparrow", danceEvery=0, startingAnimation="idle",
-                             animations=[{"name": "idle", "prefix": "pose", "frameRate": 24}])
+            asset = role if role.startswith("follow-") else "kage-" + role
+            prop(f"{name}{i}", f"characters/{asset}-{theme}",
+                 x - 300 * scale, round(y - baseline * scale, 2), z, (scale, scale), 0, frames="pose")
     for i in range(18):
         size = .32 + .115 * (i % 5)
         prop(f"maple{i}", fx + "maple", -400, -200, 5, (size, size))
@@ -142,8 +189,8 @@ def stage():
 
 def level():
     write("_polymod_meta.json", {
-        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.2.0",
-        "description": "Boyfriend, Girlfriend and Sumi change outfits together across six scenes in Kage by gunbaou.",
+        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.3.0",
+        "description": "Face Sumi across six moving stages in Kage by gunbaou.",
         "contributors": [{"name": "gunbaou", "role": "Music"},
                          {"name": "Leane + Codex", "role": "Level design, chart, artwork and integration"}],
         "license": "See CREDITS.md"
@@ -163,7 +210,7 @@ def level():
 
 def chart():
     all_notes = score()
-    credits = "Kage 1.1"
+    credits = "Kage 1.3"
     for suffix, levels, speeds, ratings in [
         ("", DIFFICULTIES[:3], [1.5, 2, 2.45], [3, 6, 9]),
         ("-erect", DIFFICULTIES[3:], [2.75, 3.05], [12, 15])
@@ -214,6 +261,7 @@ if __name__ == "__main__":
     scenery()
     character()
     cast_atlases()
+    motion_atlases()
     stage()
     level()
     chart()

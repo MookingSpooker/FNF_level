@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="follow-bf-neon.png">
+  <SubTexture name="pose0000" x="0" y="0" width="512" height="512" frameX="-39" frameY="-39" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0001" x="512" y="0" width="512" height="512" frameX="-72" frameY="-39" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0002" x="1024" y="0" width="512" height="512" frameX="-68" frameY="-40" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0003" x="0" y="512" width="512" height="512" frameX="-60" frameY="-32" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0004" x="512" y="512" width="512" height="512" frameX="-43" frameY="-32" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0005" x="1024" y="512" width="512" height="512" frameX="-59" frameY="-32" frameWidth="600" frameHeight="560" />
+</TextureAtlas>

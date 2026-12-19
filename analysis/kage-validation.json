@@ -9,41 +9,52 @@
   "difficulties": {
     "easy": {
       "player": 275,
-      "opponent": 256,
+      "opponent": 512,
       "doubles": 0,
       "holds": 2,
       "speed": 1.5
     },
     "normal": {
       "player": 376,
-      "opponent": 256,
+      "opponent": 512,
       "doubles": 0,
       "holds": 2,
       "speed": 2
     },
     "hard": {
       "player": 496,
-      "opponent": 256,
+      "opponent": 512,
       "doubles": 42,
       "holds": 2,
       "speed": 2.45
     },
     "erect": {
       "player": 590,
-      "opponent": 256,
+      "opponent": 512,
       "doubles": 136,
       "holds": 2,
       "speed": 2.75
     },
     "nightmare": {
       "player": 687,
-      "opponent": 256,
+      "opponent": 512,
       "doubles": 233,
       "holds": 2,
       "speed": 3.05
     }
   },
+  "camera": {
+    "FocusCamera": 110,
+    "ZoomCamera": 110,
+    "SetCameraBop": 20
+  },
   "distinct_player_times": 454,
+  "player_rows_match_v1.2": true,
+  "opponent_after_pickup_absolute_onset_error_ms": {
+    "median": 2.21,
+    "p95": 18.19,
+    "max": 32.87
+  },
   "drop_player_times": 263,
   "drop_absolute_onset_error_ms": {
     "median": 1.83,

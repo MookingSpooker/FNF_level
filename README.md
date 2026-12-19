@@ -7,13 +7,15 @@ Both mods run side by side in the supplied Windows build of FNF 0.8.4. Restart a
 | [Launch KAGE.cmd](Launch%20KAGE.cmd) | Kage | KAGE: VS SUMI |
 | [Launch ENERGIZE.cmd](Launch%20ENERGIZE.cmd) | Energize | ENERGIZE: VS VOLT |
 
-## KAGE vs Sumi · 1.2
+## KAGE vs Sumi · 1.3
 
 Face Sumi, a fox-masked MC, at Last Stop. Boyfriend, Girlfriend and Sumi change outfits together on every scene cut. Look for Boyfriend’s cap emblem and Girlfriend’s tiny fox mask. The speaker rings change color with each outfit and pulse on the beat.
 
-Each drop opens in its own setting. Cuts alternate between two settings, starting roughly every two beats and accelerating to at most one per beat. Drum accents shake only the backdrop. Between drops, the trio returns to the sunset station in matching streetwear.
+Each drop opens in its own setting. A 160 ms ink stroke crosses the center on each scene change. Cuts alternate between two settings, starting roughly every two beats and accelerating to at most one per beat. The camera pushes in before the drops and pulls wide on the downbeat. Between drops, the trio returns to the sunset station in matching streetwear.
 
-**For reduced motion**, turn off Flashing Lights in FNF. Each drop keeps its opening setting and outfits for the whole section. The backdrop stays still and the speaker lights hold steady.
+Sumi plays 512 notes across all difficulties. All 256 previous notes remain. His new answers follow the vocal chops and drum fills. Boyfriend’s notes, holds, doubles, speed and audio are unchanged from 1.2. Both singers have new follow-through drawings. Rain, ocean spray, fireflies, snow and sparks move at different depths behind them.
+
+**For reduced motion**, turn off Flashing Lights in FNF. Each drop keeps its opening setting and outfits for the whole section. This disables the wipe, shake, light pulses and extra camera moves. Ambient particles stay dim. Disabling camera zoom also suppresses the custom camera moves.
 
 **Start on Normal** for the main rhythm on single keys. Hard adds short rolls and two-key accents. Erect and Nightmare build on Hard with more chords.
 
@@ -51,7 +53,7 @@ To edit the score, change [the phrase rows](tools/kage_chart.py). Each group of 
 
 The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The installer defaults to ENERGIZE when called without `-Mod`.
 
-See [timing checks](analysis/kage-validation.json), [native tests](analysis/kage-playtest.json), [stage and Sumi art](art/KAGE.md), [Boyfriend and Girlfriend costumes](art/KAGE-CAST.md) and [credits](mods/kage/CREDITS.md).
+See [timing checks](analysis/kage-validation.json), [native tests](analysis/kage-playtest.json), [stage and Sumi art](art/KAGE.md), [Boyfriend and Girlfriend costumes](art/KAGE-CAST.md), [extra animation frames](art/KAGE-MOTION.md) and [credits](mods/kage/CREDITS.md).
 
 ---
 

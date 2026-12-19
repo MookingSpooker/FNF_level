@@ -22,19 +22,21 @@ class Phrase(NamedTuple):
     easy: tuple = (0, 4, 8, 12)
 
 
-HOOK = Phrase("L... D.u. R.L. U.R.", "U... .... D... ..R.", ((0, 3), (4, 4)))
+# Sumi answers the hook with the high vocal chops, then doubles the drums.
+# Retain his original entries and fill around them, leaving both pickups intact.
+HOOK = Phrase("L... D.u. R.L. U.R.", "U... L.R. D.L. U.R.", ((0, 3), (4, 4)))
 # Main kick, two short drum hits, kick, snare. Avoid the quieter 2/6
 # subdivisions here so the break before the roll is audible in the chart.
-ROLL = Phrase("L... D... R.Dl U.R.", "D... ..L. U... ..R.",
+ROLL = Phrase("L... D... R.Dl U.R.", "D... R.L. U.RD L.R.",
               ((0, 2), (4, 3), (8, 4), (12, 4), (14, 3)))
 # Five loud bass hits. 8 and 12 are lighter answers, always single.
-SYNC = Phrase("L... D.R. u.D. l.R.", "D... ..R. ..L. ..U.",
+SYNC = Phrase("L... D.R. u.D. l.R.", "D... L.R. U.L. D.U.",
               ((0, 2), (4, 3), (6, 4), (10, 4), (14, 3)), (0, 4, 10, 14))
 # Kick moves to 11. The last bar cuts the answer at 14.
-LATE = Phrase("L... D... R..U ..R.", "D... U... L..R ..U.",
+LATE = Phrase("L... D... R..U ..R.", "D... U.R. L.DR L.U.",
               ((0, 2), (4, 3), (8, 4), (11, 4), (14, 3)), (0, 4, 8, 11))
-CUT = Phrase("L... D... R..U ....", "D... U... L..R ....", LATE.accents[:-1], LATE.easy)
-REFRAIN = Phrase("U... D.l. U.R. L.d.", "D... L... ..R. ....")
+CUT = Phrase("L... D... R..U ....", "D... U.R. L.DR L...", LATE.accents[:-1], LATE.easy)
+REFRAIN = Phrase("U... D.l. U.R. L.d.", "D... L.U. .DR. U.L.")
 BUILD = REFRAIN._replace(accents=HOOK.accents)
 
 # Start bar, end (exclusive), primary stage and answering stage.
@@ -46,27 +48,27 @@ THEMES = [primary for _, _, primary, _ in DROPS]
 
 def phrases():
     return [
-        Phrase(".... D... L.u. R--.", "L... .... .... U..."),
-        Phrase(".... D.l. U... R.d.", ".... R... .... D..."),
-        Phrase("..l. D... ..u. R.d.", ".... L... .... U..."),
-        Phrase("L.u. R.D. L..u ..R.", ".... U... R... ..L.", easy=(0, 4, 8, 14)),
+        Phrase(".... D... L.u. R--.", "L... U... R.D. U.L."),
+        Phrase(".... D.l. U... R.d.", "D.U. R.L. U... D.R."),
+        Phrase("..l. D... ..u. R.d.", "D.R. L.U. R.D. U.L."),
+        Phrase("L.u. R.D. L..u ..R.", "R.L. U.D. R... ..L.", easy=(0, 4, 8, 14)),
         *([HOOK] * 4),
         *([ROLL] * 8),
-        Phrase("L... U... R... D...", "U... .... D... ...."),
-        Phrase(".... .... D.l. U.R.", "R... .... L... ..D.", easy=(8, 12, 14)),
-        Phrase("L... D... U.r. D.L.", "U... .... R... ...."),
-        Phrase("D... L... U.r. L.R.", "L... .... D... ..U.", ((4, 4),)),
+        Phrase("L... U... R... D...", "U... L... D... R..."),
+        Phrase(".... .... D.l. U.R.", "R... U... L... R.D.", easy=(8, 12, 14)),
+        Phrase("L... D... U.r. D.L.", "U.L. D.U. R... D.R."),
+        Phrase("D... L... U.r. L.R.", "L... R... D.L. R.U.", ((4, 4),)),
         *([ROLL] * 8),
         *([REFRAIN] * 4),
         *([BUILD] * 3),
-        Phrase("R... U..l ..D. L--.", "R... .... ..U. D..."),
+        Phrase("R... U..l ..D. L--.", "R..D ..L. ..U. D..."),
         *([ROLL] * 8),
         *([HOOK] * 7),
-        Phrase("L... D... U.R. L.U.", "L... U... D.R. ....", ((4, 4),)),
+        Phrase("L... D... U.R. L.U.", "L.R. U... D.R. L...", ((4, 4),)),
         *([SYNC] * 8),
-        Phrase("D.l. R... U.L. D.R.", "R... L... U... ....", HOOK.accents),
+        Phrase("D.l. R... U.L. D.R.", "R.D. L... U.L. D.R.", HOOK.accents),
         *([LATE] * 7), CUT,
-        Phrase("L... R... D.U. L.R.", "D... U... .... L.R.",
+        Phrase("L... R... D.U. L.R.", "D... U... R.D. L.R.",
                ((0, 2), (14, 2)), (0, 4, 8, 12, 14))
     ]
 
@@ -125,17 +127,74 @@ def drop_cues():
 
 
 def events():
-    result = [{"t": 0, "e": "FocusCamera",
-               "v": {"char": -1, "x": 660, "y": 550, "duration": 0, "ease": "INSTANT"}}]
-    for bar, x, zoom in [(4, 737, .81), (8, 700, .77), (16, 628, .86), (18, 753, .83),
-                         (20, 700, .77), (28, 648, .84), (32, 746, .81), (36, 700, .77),
-                         (44, 648, .82), (48, 744, .82), (52, 700, .77), (60, 647, .84),
-                         (61, 700, .77), (69, 700, .81)]:
-        t = time_at(bar)
-        result.extend([
-            {"t": t, "e": "FocusCamera", "v": {"char": -1, "x": x, "y": 550,
-                                                "duration": 8, "ease": "sineInOut"}},
-            {"t": t, "e": "ZoomCamera", "v": {"zoom": zoom, "duration": 8,
-                                               "mode": "direct", "ease": "sine", "easeDir": "InOut"}}
-        ])
-    return result
+    """Shots in musical steps. Overscan covers the complete pan, even at the widest cut."""
+    result = []
+
+    def cue(t, kind, **values):
+        result.append({"t": t, "e": kind, "v": values})
+
+    def shot(bar, step, x, y, zoom, duration, ease="sineInOut"):
+        t = time_at(bar, step)
+        cue(t, "FocusCamera", char=-1, x=x, y=y, duration=duration, ease=ease)
+        cue(t, "ZoomCamera", zoom=zoom, mode="direct", duration=duration, ease=ease)
+
+    def bop(bar, rate, intensity):
+        cue(time_at(bar), "SetCameraBop", rate=rate, offset=1, intensity=intensity)
+
+    # Open on Sumi, follow Boyfriend's answer, then trade the lead.
+    shot(0, -4, 700, 540, .8, 0, "INSTANT")
+    shot(0, -3, 560, 542, .94, 4, "quadOut")
+    bop(0, 2, .55)
+    shot(0, 2, 803, 550, .86, 11)
+    shot(1, 0, 662, 527, .79, 14)
+    shot(2, 0, 592, 553, .88, 8)
+    shot(3, 0, 815, 569, .91, 12)
+    shot(4, 0, 649, 541, .82, 6, "quadOut")
+    shot(5, 0, 754, 559, .86, 14)
+    shot(6, 0, 635, 552, .87, 12)
+
+    # A quiet wide shot after the first drop, two close exchanges, a reset.
+    bop(16, 4, .25)
+    shot(16, 0, 700, 515, .78, 6, "quadOut")
+    shot(16, 8, 519, 557, 1.01, 14)
+    shot(17, 8, 894, 570, 1.02, 10)
+    shot(18, 8, 640, 546, .85, 8)
+
+    # The sung refrain pans over two bars. The reprise starts on the other side.
+    for start, sign in ((28, -1), (44, 1)):
+        bop(start, 2, .55)
+        shot(start, 0, 700 + sign*135, 560, .89, 9)
+        shot(start + 1, 0, 700 - sign*155, 567, .94, 22)
+        shot(start + 2, 8, 700, 531, .79, 8)
+        shot(start + 3, 0, 700 + sign*65, 539, .85, 12)
+        shot(start + 4, 0, 700 - sign*122, 551, .91, 8)
+        shot(start + 5, 0, 700 + sign*85, 555, .85, 12)
+        shot(start + 6, 0, 700 - sign*70, 542, .83, 12)
+
+    # Pull in before each downbeat. Release wide on the drop. The pan changes
+    # every two bars while shorter pushes underline the fills and final kicks.
+    for number, (start, end, _, _) in enumerate(DROPS):
+        side = 1 if number % 2 else -1
+        bop(start - 1, 1, .7)
+        shot(start - 1, 0, 700, 520, .93, 10)
+        shot(start - 1, 10, 700, 506, 1.005, 6, "quadIn")
+        bop(start, 2, .85)
+        shot(start, 0, 700, 532, .775, 3, "expoOut")
+        shot(start, 4, 700 + side*83, 553, .853, 18)
+        shot(start + 1, 8, 700 + side*123, 559, .91, 6)
+        shot(start + 2, 0, 700, 535, .795, 5, "quadOut")
+        shot(start + 2, 6, 700 - side*111, 554, .88, 18)
+        shot(start + 3, 10, 700 - side*149, 562, .96, 6)
+        bop(start + 4, 1, .75)
+        shot(start + 4, 0, 700, 531, .78, 4, "expoOut")
+        for j in (4, 5, 6, 7):
+            sign = side if j % 2 == 0 else -side
+            shot(start+j, 5, 700 + sign*74, 553, .865, 8)
+            if j < 7:
+                shot(start+j+1, 0, 700, 541, .803, 4, "quadOut")
+
+    bop(69, 2, .4)
+    shot(69, 0, 700, 540, .788, 4, "quadOut")
+    shot(69, 8, 700, 522, .91, 5)
+    shot(69, 14, 700, 534, .81, 2, "quadOut")
+    return sorted(result, key=lambda event: event["t"])

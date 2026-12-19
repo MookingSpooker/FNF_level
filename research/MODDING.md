@@ -20,6 +20,14 @@ The validator compares both singers' complete bar patterns, including the direct
 
 Each Nightmare double inside a drop supplies a 165 ms backdrop movement in `data/kage-drops.json`. Scene changes use a subset of those attacks and always leave at least one beat between changes. All five costumes use the same frame order, anchor and frame dimensions as Sumi. The original opponent continues to process note hits. The active costume reads the opponent's frame index, so a change of costume can happen mid-animation. Turning off Flashing Lights holds one scene per drop and removes the backdrop impulse.
 
+### Choreography in 1.3
+
+I examined the supplied Windows installation’s `assets/data/songs/spaghetti/spaghetti-chart.json`, the Hard notes, `assets/data/stages/sserafim.json`, `assets/scripts/stages/sserafim.hxc` and the Sakura character script. SPAGHETTI has 178 zoom cues, 86 focus cues and 103 changes to camera bounce. Its set uses different scroll factors, four drifting dust layers and timed light pulses. Character scripts select singing variants and handle lip movement. The Hard chart has 707 notes on the player lanes. The stage script can hide the opponent lanes. That setup would lose the visible duet in Kage.
+
+Kage keeps both lanes. Its new camera track pairs focus and zoom, alternating slow verse pans with short pulls out to the full group. A 160 ms brushstroke reveals the incoming plate. Its midpoint, the outfit swap and the original scene cue share a timestamp. The six settings use separate weather drawings and two colors of moving light. Note hits drive independent floor rings and a short directional lean on each side. The singer shows a second full-body drawing after 114 ms or the end of a longer hold. Faster hits take priority. Girlfriend sways around her seat and cheers at the opening of each drop.
+
+The 1.2 charts provided the baseline for the player note hashes in [the validator](../tools/validate_kage.py). Sumi keeps all 256 original notes and gains 256 more. The timing check for Sumi excludes the pickup at time zero because no earlier audio exists for comparison. [The validation report](../analysis/kage-validation.json) records the distance to detected onsets, along with camera counts and player chart comparisons.
+
 The following implementation history applies to ENERGIZE.
 
 ## Engine identification

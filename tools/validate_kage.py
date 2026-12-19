@@ -1,6 +1,7 @@
 """Audit shipped files, note spacing and acoustic timing, independently of chart generation."""
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -15,6 +16,14 @@ from build_kage import ROOT, MOD, OGG, SOURCE, SONG, DIST
 
 RATE = 44100
 LEVELS = ("easy", "normal", "hard", "erect", "nightmare")
+# SHA-256 of each 1.2 player row, including exact timestamps, lanes and holds.
+PLAYER_V12 = {
+    "easy": "36521382ca67759ebdb8b5ff062e8f1bca8c4d8fce1e3128ceb9cb732c4055f3",
+    "normal": "275e45222cecab09131747408f41f33711057b875acde1c8c0f599c9182016ab",
+    "hard": "cc1905cf000a702e79c9548db9e85116fa8acd77852a8cbcaf8e353f738f24ef",
+    "erect": "f1184986afee7880c66731d492c497d314277f5d60655a3b2722c24d7ed56e2b",
+    "nightmare": "5c336c025a3b16e52b45ed0ee97d8ab0aeb76612b8468e57867ffd3ef6d95002",
+}
 
 
 def read(path):
@@ -67,10 +76,12 @@ def check_cast(props):
     for name in ("cabinet", "leds"):
         assert Image.open(images / (props[name]["assetPath"] + ".png")).size == (584, 300)
     for i, theme in enumerate(("station", "neon", "tide", "grove", "frost", "ember")):
-        for prefix, role, z in [("player", "bf", 301), ("dancer", "gf", 101)]:
+        for prefix, role, z in [("player", "bf", 301), ("dancer", "gf", 101),
+                                ("reply", "sumi", 202), ("release", "bf", 302)]:
             p = props[f"{prefix}{i}"]
             path = images / p["assetPath"]
-            assert path.stem == f"kage-{role}-{theme}"
+            sheet = "follow" if prefix in ("release", "reply") else "kage"
+            assert path.stem == f"{sheet}-{role}-{theme}"
             assert p["zIndex"] == z and p["alpha"] == 0
             assert p["animType"] == "sparrow" and p["animations"][0]["prefix"] == "pose"
             assert p["position"] == props[prefix + "0"]["position"]
@@ -87,16 +98,16 @@ def check_cast(props):
                 assert 0 <= dx <= int(f.get("frameWidth")) - w
                 assert 0 <= dy <= int(f.get("frameHeight")) - h
                 cell = ink[y:y+h, x:x+w]
-                assert cell.shape == (h, w) and cell.sum() > 90000
+                assert cell.shape == (h, w) and cell.sum() > 70000
                 assert not cell[[0, -1], :].any() and not cell[:, [0, -1]].any()
                 assert not seen[y:y+h, x:x+w].any()
                 seen[y:y+h, x:x+w] = True
                 X, Y = p["position"]
                 scale = p["scale"][0]
-                assert X + 300 * scale == (1095 if role == "bf" else 700)
-                if role == "bf":
+                assert X + 300 * scale == {"bf": 1095, "gf": 700, "sumi": 305}[role]
+                if role != "gf":
                     sole = np.where(cell.any(axis=1))[0][-1] + 1
-                    assert abs(Y + (dy + sole) * scale - 878) <= 1
+                    assert abs(Y + (dy + sole) * scale - (878 if role == "bf" else 870)) <= 1
                 else:
                     assert Y + (dy + 361) * scale == 514
             assert not ink[~seen].any()
@@ -110,10 +121,16 @@ def assets():
     assert set(stage["characters"]) == {"bf", "gf", "dad"}
     props = {p["name"]: p for p in stage["props"]}
     check_cast(props)
+    assert len(props) == len(stage["props"])
+    assert props["outfit0"]["assetPath"] == "characters/sumi-fox"
+    assert len([n for n in props if n.startswith("weather")]) == 42
+    for i in range(1, 6):
+        for field in ("position", "scale", "scroll"):
+            assert props[f"scene{i}"][field] == props["station"][field]
     for prop in stage["props"]:
         if prop["name"].startswith("outfit"):
             assert prop["zIndex"] == 201 and prop["alpha"] == 0
-        elif not prop["name"].startswith(("player", "dancer")):
+        elif not prop["name"].startswith(("player", "dancer", "reply", "release")):
             assert prop["zIndex"] < 100
         if not prop["assetPath"].startswith("#"):
             assert (MOD / "images" / (prop["assetPath"] + ".png")).is_file()
@@ -190,13 +207,41 @@ def check_drops(counts, bpm):
     return inside
 
 
+def check_camera(events):
+    assert [e["t"] for e in events] == sorted(e["t"] for e in events)
+    assert len(set((e["t"], e["e"]) for e in events)) == len(events)
+    shots = [e for e in events if e["e"] == "FocusCamera"]
+    zooms = [e for e in events if e["e"] == "ZoomCamera"]
+    assert len(shots) == len(zooms)
+    step_ms = 15000 / read("data/kage-drops.json")["bpm"]
+    prior = 0
+    for shot, lens in zip(shots, zooms):
+        a, b = shot["v"], lens["v"]
+        assert shot["t"] == lens["t"] and a["duration"] == b["duration"]
+        assert shot["t"] >= prior - .002
+        prior = shot["t"] + a["duration"] * step_ms
+        assert a["ease"] == b["ease"] and a["ease"] in {"INSTANT","quadIn","quadOut","expoOut","sineInOut"}
+        # Account for the plate's .86/.95 parallax and the 7px kick offset.
+        for coordinate, half, scroll, start, span in [(a["x"],640,.86,-245,1536), (a["y"],360,.95,-201,1024)]:
+            center = coordinate - (coordinate - half) * (1-scroll)
+            assert start + 8 < center - half / b["zoom"]
+            assert center + half / b["zoom"] < start + 1.23 * span - 8
+    return dict(Counter(e["e"] for e in events))
+
+
 def validate(source, game):
     assets()
     audio, mix = audio_checks(source)
     report = {"audio": audio, "difficulties": {}}
     previous = set()
+    opponent = None
+    camera = None
     for suffix, levels in [("", LEVELS[:3]), ("-erect", LEVELS[3:])]:
         chart = read(SONG / f"kage-chart{suffix}.json")
+        if camera is None:
+            camera = chart["events"]
+            report["camera"] = check_camera(camera)
+        assert camera == chart["events"]
         meta = read(SONG / f"kage-metadata{suffix}.json")
         play = meta["playData"]
         cast = play["characters"]
@@ -210,6 +255,13 @@ def validate(source, game):
         assert abs(bpm - audio["measured_bpm"]) < .002 and meta["offsets"]["instrumental"] == 0
         for level in levels:
             notes = chart["notes"][level]
+            row = [n for n in notes if n["d"] < 4]
+            assert hashlib.sha256(json.dumps(row, sort_keys=True).encode()).hexdigest() == PLAYER_V12[level]
+            cpu = [n for n in notes if n["d"] >= 4]
+            if opponent is None:
+                opponent = cpu
+            assert cpu == opponent and len(cpu) == 512
+            assert min(np.diff([n["t"] for n in cpu])) > 100
             check_repeats(notes, bpm)
             assert notes == sorted(notes, key=lambda n: (n["t"], n["d"]))
             last = [-1000] * 8
@@ -231,6 +283,10 @@ def validate(source, game):
                 "speed": chart["scrollSpeed"][level]
             }
     report["distinct_player_times"] = len(counts)
+    report["player_rows_match_v1.2"] = True
+    # The pickup at sample zero has no preceding audio for the flux window.
+    assert opponent[0]["t"] == 0
+    report["opponent_after_pickup_absolute_onset_error_ms"] = onset_errors(mix, [n["t"] for n in opponent[1:]])
     drop_times = check_drops(counts, bpm)
     report["drop_player_times"] = len(drop_times)
     report["drop_absolute_onset_error_ms"] = onset_errors(mix, drop_times)

@@ -15,8 +15,8 @@
         1.23
       ],
       "scroll": [
-        1,
-        1
+        0.86,
+        0.95
       ],
       "zIndex": 0,
       "alpha": 1
@@ -33,39 +33,11 @@
         1.23
       ],
       "scroll": [
-        1,
-        1
+        0.86,
+        0.95
       ],
       "zIndex": 0,
       "alpha": 0
-    },
-    {
-      "name": "outfit1",
-      "assetPath": "characters/sumi-neon",
-      "position": [
-        5,
-        332
-      ],
-      "scale": [
-        1,
-        1
-      ],
-      "scroll": [
-        1,
-        1
-      ],
-      "zIndex": 201,
-      "alpha": 0,
-      "animType": "sparrow",
-      "danceEvery": 0,
-      "startingAnimation": "idle",
-      "animations": [
-        {
-          "name": "idle",
-          "prefix": "idle",
-          "frameRate": 24
-        }
-      ]
     },
     {
       "name": "scene2",
@@ -79,39 +51,11 @@
         1.23
       ],
       "scroll": [
-        1,
-        1
+        0.86,
+        0.95
       ],
       "zIndex": 0,
       "alpha": 0
-    },
-    {
-      "name": "outfit2",
-      "assetPath": "characters/sumi-tide",
-      "position": [
-        5,
-        332
-      ],
-      "scale": [
-        1,
-        1
-      ],
-      "scroll": [
-        1,
-        1
-      ],
-      "zIndex": 201,
-      "alpha": 0,
-      "animType": "sparrow",
-      "danceEvery": 0,
-      "startingAnimation": "idle",
-      "animations": [
-        {
-          "name": "idle",
-          "prefix": "idle",
-          "frameRate": 24
-        }
-      ]
     },
     {
       "name": "scene3",
@@ -125,39 +69,11 @@
         1.23
       ],
       "scroll": [
-        1,
-        1
+        0.86,
+        0.95
       ],
       "zIndex": 0,
       "alpha": 0
-    },
-    {
-      "name": "outfit3",
-      "assetPath": "characters/sumi-grove",
-      "position": [
-        5,
-        332
-      ],
-      "scale": [
-        1,
-        1
-      ],
-      "scroll": [
-        1,
-        1
-      ],
-      "zIndex": 201,
-      "alpha": 0,
-      "animType": "sparrow",
-      "danceEvery": 0,
-      "startingAnimation": "idle",
-      "animations": [
-        {
-          "name": "idle",
-          "prefix": "idle",
-          "frameRate": 24
-        }
-      ]
     },
     {
       "name": "scene4",
@@ -171,39 +87,11 @@
         1.23
       ],
       "scroll": [
-        1,
-        1
+        0.86,
+        0.95
       ],
       "zIndex": 0,
       "alpha": 0
-    },
-    {
-      "name": "outfit4",
-      "assetPath": "characters/sumi-frost",
-      "position": [
-        5,
-        332
-      ],
-      "scale": [
-        1,
-        1
-      ],
-      "scroll": [
-        1,
-        1
-      ],
-      "zIndex": 201,
-      "alpha": 0,
-      "animType": "sparrow",
-      "danceEvery": 0,
-      "startingAnimation": "idle",
-      "animations": [
-        {
-          "name": "idle",
-          "prefix": "idle",
-          "frameRate": 24
-        }
-      ]
     },
     {
       "name": "scene5",
@@ -217,39 +105,11 @@
         1.23
       ],
       "scroll": [
-        1,
-        1
+        0.86,
+        0.95
       ],
       "zIndex": 0,
       "alpha": 0
-    },
-    {
-      "name": "outfit5",
-      "assetPath": "characters/sumi-ember",
-      "position": [
-        5,
-        332
-      ],
-      "scale": [
-        1,
-        1
-      ],
-      "scroll": [
-        1,
-        1
-      ],
-      "zIndex": 201,
-      "alpha": 0,
-      "animType": "sparrow",
-      "danceEvery": 0,
-      "startingAnimation": "idle",
-      "animations": [
-        {
-          "name": "idle",
-          "prefix": "idle",
-          "frameRate": 24
-        }
-      ]
     },
     {
       "name": "dusk",
@@ -281,8 +141,8 @@
         1
       ],
       "scroll": [
-        1,
-        1
+        0.86,
+        0.95
       ],
       "zIndex": 2,
       "alpha": 0
@@ -299,11 +159,1331 @@
         1
       ],
       "scroll": [
-        1,
-        1
+        0.86,
+        0.95
       ],
       "zIndex": 3,
       "alpha": 1
+    },
+    {
+      "name": "brush",
+      "assetPath": "stages/last-stop-fx/brush",
+      "position": [
+        0,
+        -40
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.86,
+        0.95
+      ],
+      "zIndex": 8,
+      "alpha": 0
+    },
+    {
+      "name": "edge",
+      "assetPath": "stages/last-stop-fx/edge",
+      "position": [
+        0,
+        -40
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.86,
+        0.95
+      ],
+      "zIndex": 9,
+      "alpha": 0
+    },
+    {
+      "name": "beam0",
+      "assetPath": "stages/last-stop-fx/beam",
+      "position": [
+        177,
+        -120
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.94,
+        0.97
+      ],
+      "zIndex": 6,
+      "alpha": 0
+    },
+    {
+      "name": "pool0",
+      "assetPath": "stages/last-stop-fx/pool",
+      "position": [
+        35,
+        821
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 10,
+      "alpha": 0
+    },
+    {
+      "name": "ripple0",
+      "assetPath": "stages/last-stop-fx/ripple",
+      "position": [
+        5,
+        815
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 11,
+      "alpha": 0
+    },
+    {
+      "name": "beam1",
+      "assetPath": "stages/last-stop-fx/beam",
+      "position": [
+        967,
+        -120
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        0.94,
+        0.97
+      ],
+      "zIndex": 6,
+      "alpha": 0
+    },
+    {
+      "name": "pool1",
+      "assetPath": "stages/last-stop-fx/pool",
+      "position": [
+        825,
+        821
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 10,
+      "alpha": 0
+    },
+    {
+      "name": "ripple1",
+      "assetPath": "stages/last-stop-fx/ripple",
+      "position": [
+        795,
+        815
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 11,
+      "alpha": 0
+    },
+    {
+      "name": "weather0",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather1",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather2",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather3",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather4",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather5",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather6",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather7",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather8",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather9",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather10",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather11",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather12",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather13",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather14",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather15",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather16",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather17",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather18",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather19",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather20",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather21",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather22",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather23",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather24",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather25",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather26",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather27",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather28",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather29",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather30",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather31",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather32",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather33",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather34",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather35",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather36",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather37",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather38",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather39",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.26,
+        0.26
+      ],
+      "scroll": [
+        0.77,
+        0.77
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather40",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.38,
+        0.38
+      ],
+      "scroll": [
+        0.96,
+        0.96
+      ],
+      "zIndex": 7,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "weather41",
+      "assetPath": "stages/last-stop-fx/weather",
+      "position": [
+        -400,
+        -100
+      ],
+      "scale": [
+        0.5,
+        0.5
+      ],
+      "scroll": [
+        1.15,
+        1.15
+      ],
+      "zIndex": 97,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
     },
     {
       "name": "leftShadow",
@@ -396,6 +1576,34 @@
       "alpha": 1
     },
     {
+      "name": "outfit0",
+      "assetPath": "characters/sumi-fox",
+      "position": [
+        5,
+        342
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "player0",
       "assetPath": "characters/kage-bf-station",
       "position": [
@@ -411,6 +1619,62 @@
         1
       ],
       "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "reply0",
+      "assetPath": "characters/follow-sumi-station",
+      "position": [
+        5,
+        336
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 202,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "release0",
+      "assetPath": "characters/follow-bf-station",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 302,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,
@@ -452,6 +1716,34 @@
       ]
     },
     {
+      "name": "outfit1",
+      "assetPath": "characters/sumi-neon",
+      "position": [
+        5,
+        342
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "player1",
       "assetPath": "characters/kage-bf-neon",
       "position": [
@@ -467,6 +1759,62 @@
         1
       ],
       "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "reply1",
+      "assetPath": "characters/follow-sumi-neon",
+      "position": [
+        5,
+        336
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 202,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "release1",
+      "assetPath": "characters/follow-bf-neon",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 302,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,
@@ -508,6 +1856,34 @@
       ]
     },
     {
+      "name": "outfit2",
+      "assetPath": "characters/sumi-tide",
+      "position": [
+        5,
+        342
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "player2",
       "assetPath": "characters/kage-bf-tide",
       "position": [
@@ -523,6 +1899,62 @@
         1
       ],
       "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "reply2",
+      "assetPath": "characters/follow-sumi-tide",
+      "position": [
+        5,
+        336
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 202,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "release2",
+      "assetPath": "characters/follow-bf-tide",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 302,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,
@@ -564,6 +1996,34 @@
       ]
     },
     {
+      "name": "outfit3",
+      "assetPath": "characters/sumi-grove",
+      "position": [
+        5,
+        342
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "player3",
       "assetPath": "characters/kage-bf-grove",
       "position": [
@@ -579,6 +2039,62 @@
         1
       ],
       "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "reply3",
+      "assetPath": "characters/follow-sumi-grove",
+      "position": [
+        5,
+        336
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 202,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "release3",
+      "assetPath": "characters/follow-bf-grove",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 302,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,
@@ -620,6 +2136,34 @@
       ]
     },
     {
+      "name": "outfit4",
+      "assetPath": "characters/sumi-frost",
+      "position": [
+        5,
+        342
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "player4",
       "assetPath": "characters/kage-bf-frost",
       "position": [
@@ -635,6 +2179,62 @@
         1
       ],
       "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "reply4",
+      "assetPath": "characters/follow-sumi-frost",
+      "position": [
+        5,
+        336
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 202,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "release4",
+      "assetPath": "characters/follow-bf-frost",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 302,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,
@@ -676,6 +2276,34 @@
       ]
     },
     {
+      "name": "outfit5",
+      "assetPath": "characters/sumi-ember",
+      "position": [
+        5,
+        342
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 201,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "idle",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
       "name": "player5",
       "assetPath": "characters/kage-bf-ember",
       "position": [
@@ -691,6 +2319,62 @@
         1
       ],
       "zIndex": 301,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "reply5",
+      "assetPath": "characters/follow-sumi-ember",
+      "position": [
+        5,
+        336
+      ],
+      "scale": [
+        1,
+        1
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 202,
+      "alpha": 0,
+      "animType": "sparrow",
+      "danceEvery": 0,
+      "startingAnimation": "idle",
+      "animations": [
+        {
+          "name": "idle",
+          "prefix": "pose",
+          "frameRate": 24
+        }
+      ]
+    },
+    {
+      "name": "release5",
+      "assetPath": "characters/follow-bf-ember",
+      "position": [
+        825.0,
+        402.8
+      ],
+      "scale": [
+        0.9,
+        0.9
+      ],
+      "scroll": [
+        1,
+        1
+      ],
+      "zIndex": 302,
       "alpha": 0,
       "animType": "sparrow",
       "danceEvery": 0,

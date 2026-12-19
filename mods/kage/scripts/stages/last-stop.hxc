@@ -14,65 +14,104 @@ class KageLastStopStage extends Stage
     super('last-stop');
   }
 
-  var moon:FlxSprite;
-  var train:FlxSprite;
-  var dusk:FlxSprite;
-  var leaves:Array<FlxSprite> = [];
-  var transit:FlxRect;
   var timeline:Dynamic;
   var scenes:Array<FlxSprite> = [];
   var outfits:Array<FlxSprite> = [];
   var players:Array<FlxSprite> = [];
   var dancers:Array<FlxSprite> = [];
-  var leds:FlxSprite;
-  var floorY:Float;
-  var seatY:Float;
+  var replies:Array<FlxSprite> = [];
+  var releases:Array<FlxSprite> = [];
+  var leaves:Array<FlxSprite> = [];
+  var weather:Array<FlxSprite> = [];
+  var beams:Array<FlxSprite> = [];
+  var pools:Array<FlxSprite> = [];
+  var ripples:Array<FlxSprite> = [];
   var lights = [0xff4bffd2, 0xffff49df, 0xff42dfff, 0xffffcd42, 0xffc1a8ff, 0xffff602c];
+  var sky = [0xffffbc66, 0xff43faff, 0xffb5fff8, 0xfffaff70, 0xffe6ffff, 0xffffbc34];
+  var moon:FlxSprite;
+  var train:FlxSprite;
+  var dusk:FlxSprite;
+  var leds:FlxSprite;
+  var brush:FlxSprite;
+  var edge:FlxSprite;
+  var transit:FlxRect;
+  var clipLeft:FlxRect;
+  var clipRight:FlxRect;
   var lastScene:Int = -1;
+  var wiping:Bool = false;
+  var prevTime:Float = -10000;
+  var hitTime:Array<Float> = [-10000.0, -10000.0];
+  var holdTime:Array<Float> = [0.0, 0.0];
+  var firstFrame = [0, 8, 14, 20, 26, 32];
+
+  function collect(prefix:String, count:Int):Array<FlxSprite>
+  {
+    var items:Array<FlxSprite> = [];
+    for (i in 0...count)
+    {
+      var item = getNamedProp(prefix + i);
+      item.active = false;
+      items.push(item);
+    }
+    return items;
+  }
 
   override function buildStage()
   {
     super.buildStage();
     timeline = Json.parse(Assets.getText(Paths.json('kage-drops')));
     scenes = [getNamedProp('station')];
-    outfits = [];
-    players = [];
-    dancers = [];
-    lastScene = -1;
+    for (i in 1...6) scenes.push(getNamedProp('scene' + i));
+    outfits = collect('outfit', 6);
+    players = collect('player', 6);
+    dancers = collect('dancer', 6);
+    replies = collect('reply', 6);
+    releases = collect('release', 6);
+    leaves = collect('maple', 18);
+    weather = collect('weather', 42);
+    beams = collect('beam', 2);
+    pools = collect('pool', 2);
+    ripples = collect('ripple', 2);
     leds = getNamedProp('leds');
-    for (i in 0...6)
-    {
-      var player = getNamedProp('player' + i);
-      var dancer = getNamedProp('dancer' + i);
-      player.active = false;
-      dancer.active = false;
-      players.push(player);
-      dancers.push(dancer);
-    }
-    floorY = players[0].y;
-    seatY = dancers[0].y;
-    for (i in 1...6)
-    {
-      scenes.push(getNamedProp('scene' + i));
-      var outfit = getNamedProp('outfit' + i);
-      outfit.active = false;
-      outfits.push(outfit);
-    }
     moon = getNamedProp('moon');
     train = getNamedProp('train');
     dusk = getNamedProp('dusk');
+    brush = getNamedProp('brush');
+    edge = getNamedProp('edge');
     transit = new FlxRect(0, 0, 770, 36);
-    leaves = [];
-    for (i in 0...18) leaves.push(getNamedProp('maple' + i));
-    trace('KAGE 1.2 Last Stop ready');
+    clipLeft = new FlxRect(0, 0, 1536, 1024);
+    clipRight = new FlxRect(0, 0, 1536, 1024);
+    lastScene = -1;
+    wiping = false;
+    prevTime = -10000;
+    hitTime = [-10000.0, -10000.0];
+    holdTime = [0.0, 0.0];
+    trace('KAGE 1.3 Last Stop ready');
   }
 
-  // Follow the engine's pose, including held notes and misses. No second
-  // note handler or timer that could get out of step during a costume cut.
-  function playerFrame(name:String):Int
+  override function onNoteHit(event:HitNoteScriptEvent):Void
+  {
+    super.onNoteHit(event);
+    if (event.eventCanceled) return;
+    var side = event.note.noteData.getMustHitNote() ? 1 : 0;
+    hitTime[side] = Conductor.instance.songPosition;
+    holdTime[side] = event.note.noteData.length;
+  }
+
+  override function onSongEvent(event:SongEventScriptEvent):Void
+  {
+    super.onSongEvent(event);
+    if (Preferences.flashingLights && Preferences.zoomCamera) return;
+    var kind = event.eventData.eventKind;
+    // Keep the initial centered establishing shot on reduced effects.
+    if (event.eventData.time > 0 && (kind == 'ZoomCamera' || kind == 'FocusCamera' || kind == 'SetCameraBop'))
+      event.cancelEvent();
+  }
+
+  function pose(name:String):Int
   {
     if (name == null) return 0;
-    if (name.indexOf('miss') >= 0 || name == 'scared') return 5;
+    if (name.indexOf('miss') >= 0 || name == 'scared' || name == 'danceRight' || name == 'cheer') return 5;
     if (name.indexOf('singLEFT') == 0) return 1;
     if (name.indexOf('singDOWN') == 0) return 2;
     if (name.indexOf('singUP') == 0) return 3;
@@ -80,15 +119,15 @@ class KageLastStopStage extends Stage
     return 0;
   }
 
-  function danceFrame(name:String, beat:Float):Int
+  function danceFrame(name:String, beat:Float, entrance:Float):Int
   {
     if (name != null)
     {
-      if (name == 'cheer' || name.indexOf('combo') == 0) return 4;
       if (name == 'scared' || name.indexOf('drop') == 0) return 5;
+      if (name == 'cheer' || name.indexOf('combo') == 0) return 4;
     }
-    // Alternate head tilts, passing through center on the upbeat.
-    var step = Math.floor(beat * 2) % 8;
+    if (entrance < 370) return 4;
+    var step = Math.floor(beat * 2 + 0.5) % 8;
     if (step == 7) return 3;
     if (step % 2 == 1) return 1;
     return step % 4;
@@ -97,110 +136,169 @@ class KageLastStopStage extends Stage
   override function onGameOver(event:ScriptEvent):Void
   {
     super.onGameOver(event);
-    // FNF takes the original player off the stage for the death animation.
     var bf = getBoyfriend();
     if (bf != null) bf.visible = true;
     for (player in players) player.alpha = 0;
+    for (release in releases) release.alpha = 0;
     lastScene = -1;
   }
 
-  function showScene(index:Int, beat:Float):Void
+  function setTheme(index:Int):Void
+  {
+    if (index == lastScene) return;
+    for (i in 0...6)
+    {
+      outfits[i].alpha = 0;
+      players[i].alpha = 0;
+      replies[i].alpha = 0;
+      releases[i].alpha = 0;
+      dancers[i].alpha = i == index ? 1 : 0;
+    }
+    for (i in 0...2)
+    {
+      beams[i].color = i == 0 ? sky[index] : lights[index];
+      pools[i].color = lights[index];
+      ripples[i].color = sky[index];
+    }
+    for (flake in weather)
+    {
+      flake.animation.frameIndex = index;
+      flake.color = sky[index];
+    }
+    leds.color = lights[index];
+    lastScene = index;
+  }
+
+  // The actual characters still judge notes, hold and miss. Contact gets
+  // the strong silhouette, followed by a second, hand-posed recovery cel.
+  // Shoe pivots keep the lean grounded even when a new note interrupts it.
+  function sing(side:Int, frame:Int, index:Int, time:Float, beat:Float):Void
+  {
+    var attack = side == 0 ? outfits[index] : players[index];
+    var recovery = side == 0 ? replies[index] : releases[index];
+    var age = Math.max(0, time - hitTime[side]);
+    var phase = beat % 1;
+    var singing = frame >= 1 && frame <= 4;
+    var relax = singing && age >= Math.max(114, holdTime[side]);
+    if (frame == 0 && phase < 0.29)
+    {
+      relax = true;
+      if (side == 1 && Math.floor(beat) % 4 == 3) frame = 5;
+    }
+    if (frame == 5 && side == 0) relax = phase < 0.28;
+    attack.alpha = relax ? 0 : 1;
+    recovery.alpha = relax ? 1 : 0;
+    var actor = relax ? recovery : attack;
+    actor.animation.frameIndex = !relax && side == 0 ? firstFrame[frame] : frame;
+    var pivot = side == 0 ? 534 : 528;
+    actor.origin.set(300, pivot);
+    var progress = Math.min(1, age / 220);
+    var punch = Math.sin(progress * Math.PI) * (1 - progress) * 1.65;
+    var lean = frame == 1 ? -1 : (frame == 4 ? 1 : 0);
+    var sway = Math.sin(beat * Math.PI);
+    actor.angle = (side == 0 ? -1 : 1) * sway * 0.85 + lean * 2.9 * punch;
+    actor.x = (side == 0 ? 5 : 825) + lean * 6 * punch;
+    var hop = Math.sin(Math.PI * phase) * (singing ? 3 : 7);
+    actor.y = (side == 0 ? (relax ? 336 : 342) : 378) - hop - (frame == 3 ? 13 : 3) * punch;
+    var blast = Math.min(1, age / 300);
+    var radius = 0.49 + 0.69 * (1 - Math.pow(1 - blast, 2));
+    ripples[side].scale.set(radius, radius);
+    ripples[side].alpha = Preferences.flashingLights ? 0.48 * (1 - blast) : 0;
+    pools[side].alpha = Preferences.flashingLights ? 0.24 + 0.5 * (1 - blast) : 0.2;
+  }
+
+  function perform(index:Int, time:Float, beat:Float, entrance:Float):Void
   {
     var singer = getDad();
     var bf = getBoyfriend();
     var gf = getGirlfriend();
     if (singer == null || bf == null || gf == null) return;
+    singer.visible = false;
     bf.visible = false;
     gf.visible = false;
-    if (lastScene != index)
-    {
-      for (i in 0...scenes.length)
-      {
-        var opacity = i == index ? 1 : 0;
-        scenes[i].alpha = opacity;
-        players[i].alpha = opacity;
-        dancers[i].alpha = opacity;
-      }
-      for (i in 0...outfits.length) outfits[i].alpha = i + 1 == index ? 1 : 0;
-      singer.visible = index == 0;
-      leds.color = lights[index];
-      lastScene = index;
-    }
-    var player = players[index];
+    sing(0, pose(singer.getCurrentAnimation()), index, time, beat);
+    sing(1, pose(bf.getCurrentAnimation()), index, time, beat);
     var dancer = dancers[index];
-    var phase = beat % 1;
-    var lift = Math.sin(phase * Math.PI);
-    player.animation.frameIndex = playerFrame(bf.getCurrentAnimation());
-    dancer.animation.frameIndex = danceFrame(gf.getCurrentAnimation(), beat);
-    player.y = floorY - lift * (player.animation.frameIndex == 0 ? 8 : 3);
-    dancer.y = seatY - lift * 4;
-    leds.alpha = Preferences.flashingLights ? 0.44 + 0.56 * Math.pow(1 - phase, 3) : 0.72;
-    if (index != 0)
-    {
-      var outfit = outfits[index - 1];
-      outfit.x = singer.x;
-      outfit.y = singer.y;
-      outfit.animation.frameIndex = singer.animation.frameIndex;
-    }
+    dancer.animation.frameIndex = danceFrame(gf.getCurrentAnimation(), beat, entrance);
+    dancer.origin.set(300, 384);
+    dancer.angle = -2.6 * Math.cos(beat * Math.PI);
+    dancer.x = 460 - 4 * Math.cos(beat * Math.PI);
+    dancer.y = 186 - 5 * Math.pow(Math.sin(beat * Math.PI), 2);
+    leds.alpha = Preferences.flashingLights ? 0.44 + 0.56 * Math.pow(1 - beat % 1, 3) : 0.72;
   }
 
-  override function onUpdate(event:UpdateScriptEvent):Void
+  // Both plates use the same scroll factor and complementary source rectangles.
+  // The ink stroke crosses center on the musical cue, exactly as outfits change.
+  function backdrop(index:Int, outgoing:Int, incoming:Int, progress:Float, forward:Bool, dx:Float, dy:Float):Void
   {
-    super.onUpdate(event);
-    if (moon == null || train == null || timeline == null) return;
-    // The opening two kicks take one beat. Derive positions directly from
-    // audio time, including on seeks, restarts and frame rate changes.
-    var time = Math.max(0, Conductor.instance.songPosition);
-    var beat = time * timeline.bpm / 60000;
-    var bar = (beat - 1) / 4;
-    var scene = 0;
-    var age = 1000.0;
-    var direction = 1;
-    var buildup = 0.0;
-    for (drop in timeline.drops)
+    if (wiping || progress >= 0)
     {
-      if (time < drop.start)
-        buildup = Math.max(buildup, 1 - (drop.start - time) / 850);
-      if (time < drop.start || time >= drop.end) continue;
-      scene = drop.primary;
-      // Reduced effects keep one setting per drop, with no shake or flashes.
-      if (Preferences.flashingLights)
+      for (scene in scenes)
       {
-        var cuts = 0;
-        for (t in drop.cuts) if (t <= time) cuts++;
-        if (cuts % 2 == 0) scene = drop.answer;
-        for (t in drop.hits)
-        {
-          if (t > time) break;
-          age = time - t;
-          direction = -direction;
-        }
+        scene.clipRect = null;
+        scene.alpha = 0;
       }
     }
-    showScene(scene, beat);
-    // Impulse decays in 165 ms. Never move the camera, actors or note lanes.
-    var impact = Math.pow(Math.max(0, 1 - age / 165), 2);
-    var plate = scenes[scene];
-    plate.x = -245 + direction * 7 * impact * Math.cos(age * 0.071);
-    plate.y = -201 + 5 * impact * Math.cos(age * 0.054);
-    dusk.alpha = scene == 0 ? 0.09 + buildup * 0.2 : 0.19 - impact * 0.11;
-    moon.alpha = scene == 0 ? buildup : 0;
-    moon.scale.set(0.94, 0.94);
-
-    // Keep the train on the visible bridge, between the two power poles.
-    var departure = -100.0;
-    for (at in [4, 16, 32, 48, 60]) if (bar >= at) departure = at;
-    var t = (bar - departure) / (departure == 60 ? 1 : 4);
-    train.visible = scene == 0 && t > 0 && t < 1;
-    if (train.visible)
+    else if (scenes[index].alpha == 0)
     {
-      train.x = Math.floor(-645 + 1890 * t);
-      var left = Math.max(0, 125 - train.x);
-      var right = Math.min(770, 1245 - train.x);
-      transit.set(left, 0, Math.max(1, right - left), 36);
-      train.clipRect = transit;
+      for (scene in scenes) scene.alpha = 0;
     }
+    wiping = progress >= 0;
+    brush.alpha = wiping ? 1 : 0;
+    edge.alpha = brush.alpha;
+    if (!wiping)
+    {
+      scenes[index].alpha = 1;
+      scenes[index].x = -245 + dx;
+      scenes[index].y = -201 + dy;
+      return;
+    }
+    var left = scenes[forward ? incoming : outgoing];
+    var right = scenes[forward ? outgoing : incoming];
+    var cutX = Math.floor(2 + 1532 * (forward ? progress : 1 - progress));
+    clipLeft.set(0, 0, cutX + 1, 1024);
+    clipRight.set(cutX - 1, 0, 1537 - cutX, 1024);
+    left.clipRect = clipLeft;
+    right.clipRect = clipRight;
+    left.alpha = 1;
+    right.alpha = 1;
+    left.x = -245 + dx;
+    right.x = left.x;
+    left.y = -201 + dy;
+    right.y = left.y;
+    brush.x = left.x + 1.23 * cutX - 150;
+    edge.x = brush.x;
+    edge.color = lights[incoming];
+    brush.flipX = !forward;
+    edge.flipX = !forward;
+  }
 
+  function atmosphere(index:Int, beat:Float, impact:Float, buildup:Float):Void
+  {
+    var full = Preferences.flashingLights;
+    for (i in 0...2)
+    {
+      var direction = i == 0 ? 1 : -1;
+      beams[i].angle = direction * (16 + 17 * Math.sin(beat * 0.56 + i * 0.65));
+      beams[i].alpha = full ? (index == 0 ? .08 + .32 * buildup : .28 + .36 * impact) : 0;
+    }
+    // Constant trajectories within each depth plane. Wind carries rain down
+    // and left, while lantern motes, spray and embers rise from the floor.
+    for (i in 0...weather.length)
+    {
+      var flake = weather[i];
+      var depth = 1 + (i % 3) * .32;
+      var speed = index == 1 ? 332 : (index == 4 ? 47 : (index == 5 ? 69 : 24));
+      var travel = (i * 181 + beat * speed * depth) % 1060;
+      var wind = Math.sin(i * 9.1 + beat * .68) * 55;
+      if (index == 1) wind = -travel * .33;
+      flake.x = -285 + ((i * 379 + 368 + wind + beat * (index == 1 ? 0 : 13)) % 1920);
+      flake.y = index == 1 || index == 4 ? travel - 80 : 948 - travel;
+      flake.angle = index == 1 ? 0 : 35 * Math.sin(i + beat * 1.4);
+      var fade = Math.min(1, Math.min(travel, 1060 - travel) / 140);
+      var glow = .51 + .19 * Math.sin(beat * 1.9 + i * 3.42);
+      flake.alpha = fade * glow * (full ? 1 : .35) * (index == 0 ? .48 : 1);
+    }
     for (i in 0...18)
     {
       var leaf = leaves[i];
@@ -209,7 +307,100 @@ class KageLastStopStage extends Stage
       leaf.y = fall - 70;
       leaf.x = -295 + ((i * 319 + beat * 44 + 75 * sway) % 1950);
       leaf.angle = i * 75 + beat * (14 + i % 4 * 3);
-      leaf.alpha = (scene == 0 || scene == 3 || scene == 5 ? 0.62 : 0) * Math.min(1, (970 - fall) / 130);
+      leaf.alpha = (index == 0 || index == 3 ? 0.62 : 0) * Math.min(1, (970 - fall) / 130);
+    }
+  }
+
+  override function onUpdate(event:UpdateScriptEvent):Void
+  {
+    super.onUpdate(event);
+    if (moon == null || train == null || timeline == null) return;
+    var time = Math.max(0, Conductor.instance.songPosition);
+    if (time < prevTime - 100)
+    {
+      hitTime = [-10000.0, -10000.0];
+      holdTime = [0.0, 0.0];
+      lastScene = -1;
+    }
+    prevTime = time;
+    var beat = time * timeline.bpm / 60000;
+    var bar = (beat - 1) / 4;
+    var scene = 0;
+    var age = 1000.0;
+    var entrance = 1000.0;
+    var direction = 1;
+    var buildup = 0.0;
+    var previous = 0;
+    var next = 0;
+    var progress = -1.0;
+    var forward = true;
+    for (drop in timeline.drops)
+    {
+      if (time < drop.start)
+        buildup = Math.max(buildup, 1 - (drop.start - time) / 850);
+      if (time < drop.start - 80 || time >= drop.end + 80) continue;
+      var live = time >= drop.start && time < drop.end;
+      if (live)
+      {
+        entrance = time - drop.start;
+        scene = drop.primary;
+      }
+      if (!Preferences.flashingLights) continue;
+      var prior = 0;
+      var number = 0;
+      for (t in drop.cuts)
+      {
+        if (time < t - 80) break;
+        var target = number % 2 == 0 ? drop.primary : drop.answer;
+        if (time < t + 80)
+        {
+          progress = (time - t + 80) / 160;
+          previous = prior;
+          next = target;
+          forward = number % 2 == 0;
+        }
+        if (live && time >= t) scene = target;
+        prior = target;
+        number++;
+      }
+      if (time >= drop.end - 80)
+      {
+        progress = (time - drop.end + 80) / 160;
+        previous = prior;
+        next = 0;
+        forward = number % 2 == 0;
+      }
+      if (live)
+      {
+        for (t in drop.hits)
+        {
+          if (t > time) break;
+          age = time - t;
+          direction = -direction;
+        }
+      }
+    }
+    var impact = Math.pow(Math.max(0, 1 - age / 165), 2);
+    setTheme(scene);
+    backdrop(scene, previous, next, progress, forward, direction * 7 * impact * Math.cos(age * .071),
+             5 * impact * Math.cos(age * .054));
+    perform(scene, time, beat, entrance);
+    atmosphere(scene, beat, impact, buildup);
+    dusk.alpha = scene == 0 ? 0.09 + buildup * 0.2 : 0.19 - impact * 0.11;
+    moon.alpha = scene == 0 && !wiping ? buildup : 0;
+    moon.scale.set(0.94, 0.94);
+
+    var departure = -100.0;
+    for (at in [4, 16, 32, 48, 60]) if (bar >= at) departure = at;
+    var t = (bar - departure) / (departure == 60 ? 1 : 4);
+    train.visible = scene == 0 && !wiping && t > 0 && t < 1;
+    if (train.visible)
+    {
+      train.x = Math.floor(-645 + 1890 * t);
+      var left = Math.max(0, 125 - train.x);
+      var right = Math.min(770, 1245 - train.x);
+      transit.set(left, 0, Math.max(1, right - left), 36);
+      train.clipRect = transit;
     }
   }
 }

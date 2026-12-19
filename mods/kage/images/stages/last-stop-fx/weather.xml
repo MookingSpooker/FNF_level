@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="weather.png">
+  <SubTexture name="pose0000" x="0" y="0" width="64" height="64" />
+  <SubTexture name="pose0001" x="64" y="0" width="64" height="64" />
+  <SubTexture name="pose0002" x="128" y="0" width="64" height="64" />
+  <SubTexture name="pose0003" x="192" y="0" width="64" height="64" />
+  <SubTexture name="pose0004" x="256" y="0" width="64" height="64" />
+  <SubTexture name="pose0005" x="320" y="0" width="64" height="64" />
+</TextureAtlas>

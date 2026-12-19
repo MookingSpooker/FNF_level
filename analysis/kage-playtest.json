@@ -1,6 +1,6 @@
 {
   "engine": "FNF 0.8.4 Windows",
-  "mod": "kage-sumi 1.1.0",
+  "mod": "kage-sumi 1.3.0",
   "registration": [
     "Song(kage)",
     "Level(kage)",
@@ -25,15 +25,25 @@
     "returned_to_editor": true,
     "bot_play_restored_to_off": true,
     "observed": [
-      "Sumi and native characters rendered",
-      "All five scene and costume pairs loaded in the stage log",
-      "Sampled the neon, ocean, frost and volcanic outfits with matching backgrounds",
-      "Sumi returned to the original costume on the sunset platform between drops",
+      "All three performers changed outfits together across six settings",
+      "Observed the first brushstroke from sunset to neon and the shrine to grove transition",
+      "Boyfriend and Sumi showed separate attack and follow-through poses during the volcanic finale",
+      "Girlfriend cheered on the rooftop and swayed during the verses",
+      "The camera pulled back to reveal the group and framed individual singers during the break",
       "Sampled gameplay at 60 to 61 FPS",
-      "Camera events ran through the last bar"
+      "All 110 focus events ran through the last bar"
     ],
-    "log": "analysis/kage-v11-native.log",
+    "log": "analysis/kage-v13-native.log",
     "stderr_empty": true
+  },
+  "compared_with_1.2": {
+    "same_ogg_bytes": true,
+    "same_drop_cues": true,
+    "same_player_notes_and_scroll_speeds_on_all_difficulties": true,
+    "opponent_original_notes_retained": 256,
+    "opponent_added_notes": 256,
+    "opponent_total": 512,
+    "installed_files_matched_package": 95
   },
   "comparison": {
     "scope": "Distinct Nightmare player timestamps within the five drops. Distance to the strongest detected mix attack within 33 ms.",
@@ -42,7 +52,7 @@
     "v1.1": {"distinct_times": 263, "median_ms": 1.83, "p95_ms": 5.2}
   },
   "limits": [
-    "Only Nightmare ran end to end in the 1.1 editor test.",
+    "Only Nightmare ran end to end in the 1.3 editor test. Bot Play does not test manual input or misses.",
     "The five charts were checked numerically. These tests do not measure perceived timing.",
     "Reduced effects were checked in code. The native run used the existing Flashing Lights setting."
   ]

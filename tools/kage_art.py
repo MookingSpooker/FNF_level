@@ -1,4 +1,5 @@
 """Draw Kage's small game UI glyphs and geometric stage props from scratch."""
+from math import cos, sin, tau
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -123,8 +124,68 @@ def speakers():
     save(lights, "images/stages/last-stop-fx/leds.png")
 
 
+def motion_graphics():
+    """Original vector shapes rasterized at stage resolution, tinted at runtime."""
+    root = "images/stages/last-stop-fx/"
+    # Full-height dry brush edge. Its opaque center covers the joint between
+    # two scrolling plates. The colored stroke is a separately tinted layer.
+    brush = Image.new("RGBA", (300, 1120))
+    edge = Image.new("RGBA", brush.size)
+    dark, accent = ImageDraw.Draw(brush), ImageDraw.Draw(edge)
+    dark.polygon([(143, 0), (256, 0), (215, 169), (268, 45), (167, 536),
+                  (228, 352), (166, 717), (161, 1120), (24, 1120),
+                  (85, 844), (37, 983), (135, 480), (99, 578)], fill=INK)
+    dark.rectangle((134, 0, 166, 1119), fill=INK)
+    accent.polygon([(205, 0), (235, 0), (165, 429), (184, 365),
+                    (63, 1120), (44, 1120), (96, 787), (73, 844)], fill="white")
+    accent.polygon([(134, 1120), (136, 942), (189, 690)], fill="white")
+    for i in range(14):
+        x, y = 16 + (91 * i) % 258, (457 * i) % 1120
+        accent.polygon([(x,y), (x+7,y-9), (x+22,y-83)], fill="white")
+    save(brush, root + "brush.png")
+    save(edge, root + "edge.png")
+
+    # Raking light under the performers, spreading ripples on the floor,
+    # and a pair of diffuse moving shafts behind the stage.
+    pool = Image.new("RGBA", (540, 100))
+    cone = Image.new("RGBA", (256, 980))
+    ripple = Image.new("RGBA", (600, 114))
+    glow, beam, arc = ImageDraw.Draw(pool), ImageDraw.Draw(cone), ImageDraw.Draw(ripple)
+    for i in range(50):
+        glow.ellipse((i*5, i, 539-i*5, 99-i), fill=(255,255,255,int(210*(i/49)**1.6)))
+    for i in range(70):
+        beam.polygon([(i,0), (255-i,0), (161-i//3,979), (95+i//3,979)],
+                     fill=(255,255,255,round(138*(i/69)**2)))
+    for a in [0, 180]:
+        arc.arc((1,1,598,112), a+4, a+142, fill="white", width=4)
+        arc.arc((21,9,578,104), a+65, a+168, fill=(255,255,255,138), width=2)
+    save(pool, root + "pool.png")
+    save(cone, root + "beam.png")
+    save(ripple, root + "ripple.png")
+
+    # Six weather particles in scene order, sharing a small Sparrow atlas.
+    sky = Image.new("RGBA", (384, 64))
+    pen = ImageDraw.Draw(sky)
+    pen.polygon([(32,8),(36,28),(51,33),(36,36),(32,55),(28,36),(12,33),(28,28)], fill="white")
+    pen.polygon([(106,1),(90,60),(86,62),(89,46)], fill="white")
+    pen.arc((147,19,173,45), 25, 341, fill="white", width=3)
+    pen.ellipse((150,23,156,29), fill="white")
+    for r in range(27,0,-1):
+        pen.ellipse((224-r,32-r,224+r,32+r), fill=(255,255,255,int(255*(1-r/28)**3)))
+    pen.ellipse((218,26,230,38), fill="white")
+    for i in range(6):
+        a = i*tau/6
+        def branch(length, width=0):
+            return (288 + length*cos(a) - width*sin(a), 32 + length*sin(a) + width*cos(a))
+        pen.line((branch(0), branch(26)), fill="white", width=4)
+        pen.line((branch(20,-8), branch(13), branch(20,8)), fill="white", width=3)
+    pen.polygon([(348,53),(341,41),(358,12),(355,31),(364,24)], fill="white")
+    save(sky, root + "weather.png")
+
+
 def scenery():
     speakers()
+    motion_graphics()
     def prop(image, name):
         save(image, "images/stages/last-stop-fx/" + name + ".png")
 
