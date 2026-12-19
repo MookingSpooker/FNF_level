@@ -4,7 +4,7 @@
 
 The [song guide](https://funkincrew.github.io/funkin-modding-docs/02-custom-songs-and-custom-levels/02-02-adding-the-custom-song.html) and [level guide](https://funkincrew.github.io/funkin-modding-docs/02-custom-songs-and-custom-levels/02-03-adding-a-custom-level.html) describe how the game indexes songs. The separate Polymod ID `kage-sumi` registers song and level `kage`. Character `sumi-fox` and stage `last-stop` have their own files. The existing ENERGIZE install remains independent. Both variations read the same audio. FNF can report that it found no separate vocal tracks because the supplied mix already contains vocals.
 
-The [character guide](https://funkincrew.github.io/funkin-modding-docs/03-custom-characters/03-02-creating-a-character.html) informs the Sparrow atlas and animation names. The six drawings share a foot baseline. Idle and dance animations reuse the relaxed poses. Each singing direction has a distinct illustration. The [stage guide](https://funkincrew.github.io/funkin-modding-docs/04-custom-stages/04-01-creating-a-stage.html) describes prop names, z-order and camera coordinates. The stage script uses the song clock for the eclipse, leaves and train. All effects stay below the singers. The script never handles input.
+The [character guide](https://funkincrew.github.io/funkin-modding-docs/03-custom-characters/03-02-creating-a-character.html) informs the Sparrow atlas and animation names. The six drawings share a foot baseline. Idle and dance animations reuse the relaxed poses. Each singing direction has a distinct illustration. The [stage guide](https://funkincrew.github.io/funkin-modding-docs/04-custom-stages/04-01-creating-a-stage.html) describes prop names, z-order and camera coordinates. The stage script uses the song clock for the eclipse, leaves and train. During gameplay, FNF handles all note input. The stage reads the cutscene button only during the opening.
 
 ### Timing and verification
 
@@ -27,6 +27,14 @@ I examined the supplied Windows installation’s `assets/data/songs/spaghetti/sp
 Kage keeps both lanes. Its new camera track pairs focus and zoom, alternating slow verse pans with short pulls out to the full group. A 160 ms brushstroke reveals the incoming plate. Its midpoint, the outfit swap and the original scene cue share a timestamp. The six settings use separate weather drawings and two colors of moving light. Note hits drive independent floor rings and a short directional lean on each side. The singer shows a second full-body drawing after 114 ms or the end of a longer hold. Faster hits take priority. Girlfriend sways around her seat and cheers at the opening of each drop.
 
 The 1.2 charts provided the baseline for the player note hashes in [the validator](../tools/validate_kage.py). Sumi keeps all 256 original notes and gains 256 more. The timing check for Sumi excludes the pickup at time zero because no earlier audio exists for comparison. [The validation report](../analysis/kage-validation.json) records the distance to detected onsets, along with camera counts and player chart comparisons.
+
+### Skippable fight in 1.6
+
+I checked the supplied build’s `assets/scripts/stages/sserafim.hxc`, `assets/scripts/stages/props/SserafimCutsceneSprite.hxc` and `assets/scripts/songs/spaghetti.hxc`. Spaghetti intercepts the first countdown, hides the HUD and uses the stage for the opening. Its first advance input displays a hint and a second skips the scene. KAGE puts the mapped button in the lower bar from the start. One press after the first 200 ms skips the fight.
+
+The [stage script](../mods/kage/scripts/stages/last-stop.hxc) animates the fighters at Last Stop. The close-ups and letterbox bars stay on the cutscene camera while the stage camera tracks the fight. The separate 11.6-second effects track drives the [pose and camera timeline](../tools/kage_duel.py). The track ends before the song countdown and adds no offset to the chart. Disabling Flashing Lights removes the shake, reduces the glow and holds the camera steady. Disabling camera zoom also holds the camera steady.
+
+Watching and skipping both call `finishDuel` to stop the sound, clear the overlays, recenter the camera and restore the HUD and pause controls. The first countdown sets `playedIntro` so that calling `startCountdown()` or retrying the song can’t restart the fight. Building the stage again resets the flag. Chart previews bypass the opening.
 
 The following implementation history applies to ENERGIZE.
 

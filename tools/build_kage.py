@@ -8,6 +8,7 @@ import zipfile
 from PIL import Image
 
 from kage_art import menu, scenery, MOD
+from kage_duel import opening
 from kage_chart import score, events, drop_cues, BPM, DIFFICULTIES, THEMES
 
 ROOT = MOD.parents[1]
@@ -127,6 +128,28 @@ def motion_atlases():
     ET.ElementTree(atlas).write(MOD / "images/stages/last-stop-fx/weather.xml", encoding="utf-8", xml_declaration=True)
 
 
+def flight_atlases():
+    # Absolute source rectangles followed by the neck pivot in sheet pixels.
+    # Leave room for the raised glove and pointing hand across the grid lines.
+    frames = [
+        (0, 0, 480, 480, 276, 362),        # mask
+        (500, 0, 500, 493, 753, 106),      # open palm
+        (1000, 0, 536, 520, 1274, 110),   # left
+        (0, 520, 480, 504, 247, 646),     # down
+        (480, 493, 500, 531, 772, 640),   # up
+        (980, 520, 556, 504, 1253, 650),  # right
+    ]
+    for theme in ["station", *THEMES]:
+        path = MOD / "images/characters" / f"float-{theme}"
+        atlas = ET.Element("TextureAtlas", imagePath=path.name + ".png")
+        for i, (x, y, w, h, neck_x, neck_y) in enumerate(frames):
+            ET.SubElement(atlas, "SubTexture", name=f"pose{i:04d}", x=str(x), y=str(y),
+                          width=str(w), height=str(h), frameX=str(neck_x - x - 512),
+                          frameY=str(neck_y - y - 512), frameWidth="1024", frameHeight="1024")
+        ET.indent(atlas)
+        ET.ElementTree(atlas).write(path.with_suffix(".xml"), encoding="utf-8", xml_declaration=True)
+
+
 def stage():
     props = []
 
@@ -138,6 +161,7 @@ def stage():
                              animations=[{"name": "idle", "prefix": frames, "frameRate": 24}])
 
     fx = "stages/last-stop-fx/"
+    opening(prop, write)
     distance = (.86, .95)
     prop("station", "stages/last-stop", -245, -201, 0, (1.23, 1.23), scroll=distance)
     for i, theme in enumerate(THEMES, 1):
@@ -162,9 +186,19 @@ def stage():
     prop("rightShadow", fx + "shadow", 916, 841, 4, (.85, .85))
     prop("cabinet", fx + "cabinet", 408, 498, 98)
     prop("leds", fx + "leds", 408, 498, 99)
+    prop("halo", fx + "halo", -55, 256, 91, alpha=0)
+    prop("orbit", fx + "seal", 5, 316, 92, alpha=0)
+    prop("seal", fx + "seal", 5, 563, 12, alpha=0)
+    for z, name in enumerate(("shockwave", "rays", "echo"), 94):
+        prop(name, fx + ("rays" if name == "rays" else "shockwave"), -79, 128, z, alpha=0)
+    for i in range(12):
+        prop(f"spark{i}", fx + "spark", 0, 0, 93, alpha=0)
     for i, theme in enumerate(["station", *THEMES]):
         base = "fox" if i == 0 else theme
         prop(f"outfit{i}", f"characters/sumi-{base}", 5, 342, 201, alpha=0, frames="idle")
+        for name, scale, z in [("mask", .63, 203), ("body", .76, 204)]:
+            prop(f"{name}{i}", f"characters/float-{theme}", -207, 56, z,
+                 (scale, scale), alpha=0, frames="pose")
         for name, role, x, y, z, scale, baseline in [
             ("player", "bf", 1095, 878, 301, .9, 528),
             ("reply", "follow-sumi", 305, 870, 202, 1, 534),
@@ -189,7 +223,7 @@ def stage():
 
 def level():
     write("_polymod_meta.json", {
-        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.3.0",
+        "id": "kage-sumi", "title": "KAGE: VS SUMI", "api_version": "0.8.4", "mod_version": "1.6.0",
         "description": "Face Sumi across six moving stages in Kage by gunbaou.",
         "contributors": [{"name": "gunbaou", "role": "Music"},
                          {"name": "Leane + Codex", "role": "Level design, chart, artwork and integration"}],
@@ -262,6 +296,7 @@ if __name__ == "__main__":
     character()
     cast_atlases()
     motion_atlases()
+    flight_atlases()
     stage()
     level()
     chart()

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="float-ember.png">
+  <SubTexture name="pose0000" x="0" y="0" width="480" height="480" frameX="-236" frameY="-150" frameWidth="1024" frameHeight="1024" />
+  <SubTexture name="pose0001" x="500" y="0" width="500" height="493" frameX="-259" frameY="-406" frameWidth="1024" frameHeight="1024" />
+  <SubTexture name="pose0002" x="1000" y="0" width="536" height="520" frameX="-238" frameY="-402" frameWidth="1024" frameHeight="1024" />
+  <SubTexture name="pose0003" x="0" y="520" width="480" height="504" frameX="-265" frameY="-386" frameWidth="1024" frameHeight="1024" />
+  <SubTexture name="pose0004" x="480" y="493" width="500" height="531" frameX="-220" frameY="-365" frameWidth="1024" frameHeight="1024" />
+  <SubTexture name="pose0005" x="980" y="520" width="556" height="504" frameX="-239" frameY="-382" frameWidth="1024" frameHeight="1024" />
+</TextureAtlas>

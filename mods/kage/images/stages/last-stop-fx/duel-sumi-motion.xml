@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="duel-sumi-motion.png">
+  <SubTexture name="pose0000" x="0" y="0" width="512" height="512" frameX="-70" frameY="-42" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0001" x="512" y="0" width="512" height="512" frameX="-62" frameY="-40" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0002" x="1024" y="0" width="512" height="504" frameX="-34" frameY="-48" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0003" x="0" y="512" width="512" height="512" frameX="-40" frameY="-50" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0004" x="512" y="512" width="512" height="512" frameX="-39" frameY="-41" frameWidth="600" frameHeight="560" />
+  <SubTexture name="pose0005" x="1024" y="504" width="512" height="520" frameX="-65" frameY="-33" frameWidth="600" frameHeight="560" />
+</TextureAtlas>

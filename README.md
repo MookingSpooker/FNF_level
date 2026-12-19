@@ -7,15 +7,19 @@ Both mods run side by side in the supplied Windows build of FNF 0.8.4. Restart a
 | [Launch KAGE.cmd](Launch%20KAGE.cmd) | Kage | KAGE: VS SUMI |
 | [Launch ENERGIZE.cmd](Launch%20ENERGIZE.cmd) | Energize | ENERGIZE: VS VOLT |
 
-## KAGE vs Sumi · 1.3
+## KAGE vs Sumi · 1.6
+
+The fight at Last Stop runs for **11.6 seconds** before the countdown in Freeplay and Story Mode. Boyfriend ducks Sumi’s punch, lands an uppercut and laughs. Sumi’s eyes turn red and a shockwave knocks Boyfriend back into position.
+
+**Press Z once to skip** with the current keyboard bindings. If you’ve changed controls, use the button shown at the bottom right. A retry goes straight to the countdown. Leave the level and select it again to replay the scene. The chart editor bypasses the opening.
 
 Face Sumi, a fox-masked MC, at Last Stop. Boyfriend, Girlfriend and Sumi change outfits together on every scene cut. Look for Boyfriend’s cap emblem and Girlfriend’s tiny fox mask. The speaker rings change color with each outfit and pulse on the beat.
 
-Each drop opens in its own setting. A 160 ms ink stroke crosses the center on each scene change. Cuts alternate between two settings, starting roughly every two beats and accelerating to at most one per beat. The camera pushes in before the drops and pulls wide on the downbeat. Between drops, the trio returns to the sunset station in matching streetwear.
+Each drop opens in its own setting. A 160 ms ink stroke crosses the center on each scene change. Cuts alternate between two settings, starting roughly every two beats and accelerating to at most one per beat. Between drops, the trio returns to the sunset station in matching streetwear.
 
-Sumi plays 512 notes across all difficulties. All 256 previous notes remain. His new answers follow the vocal chops and drum fills. Boyfriend’s notes, holds, doubles, speed and audio are unchanged from 1.2. Both singers have new follow-through drawings. Rain, ocean spray, fireflies, snow and sparks move at different depths behind them.
+Two beats before each of the five drops, the camera closes in on Sumi as he rises and draws light toward him. On the downbeat, his aura bursts outward in the new world’s colors. The camera pulls back in 219 ms. The shockwave fades within one beat, leaving a ring that follows Sumi until he lands. He nods on each scene change while his gestures follow his 512 notes. Both singers’ notes and the recording are unchanged from 1.4.
 
-**For reduced motion**, turn off Flashing Lights in FNF. Each drop keeps its opening setting and outfits for the whole section. This disables the wipe, shake, light pulses and extra camera moves. Ambient particles stay dim. Disabling camera zoom also suppresses the custom camera moves.
+**For reduced motion**, turn off Flashing Lights in FNF. Each drop keeps its opening setting and outfits for the whole section. This disables the wipe, shake, aura burst, light pulses and extra camera moves. Sumi keeps a dim, steady aura with a smaller nod and no rising sparks. Disabling camera zoom also suppresses the custom camera moves.
 
 **Start on Normal** for the main rhythm on single keys. Hard adds short rolls and two-key accents. Erect and Nightmare build on Hard with more chords.
 
@@ -53,7 +57,9 @@ To edit the score, change [the phrase rows](tools/kage_chart.py). Each group of 
 
 The builder reuses the bundled Ogg by default. Pass `--encode --source "path to the original.mp3"` to encode it again. The validator uses FFmpeg and the source MP3 in Downloads or a path supplied with `--source`. Pass `--game "path to game"` to compare installed files too. The installer defaults to ENERGIZE when called without `-Mod`.
 
-See [timing checks](analysis/kage-validation.json), [native tests](analysis/kage-playtest.json), [stage and Sumi art](art/KAGE.md), [Boyfriend and Girlfriend costumes](art/KAGE-CAST.md), [extra animation frames](art/KAGE-MOTION.md) and [credits](mods/kage/CREDITS.md).
+Edit the [fight choreography](tools/kage_duel.py) to change the poses and shots. Run `.\.audio-venv\Scripts\python.exe tools\kage_intro_audio.py` from the project root to regenerate the separate opening sounds before rebuilding.
+
+See [timing checks](analysis/kage-validation.json), [native tests](analysis/kage-playtest.json), [opening art and prompts](art/KAGE-OPENING.md), [stage and Sumi art](art/KAGE.md), [Boyfriend and Girlfriend costumes](art/KAGE-CAST.md), [extra animation frames](art/KAGE-MOTION.md), [airborne outfits](art/KAGE-FLIGHT.md) and [credits](mods/kage/CREDITS.md).
 
 ---
 

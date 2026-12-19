@@ -1,6 +1,6 @@
 {
   "engine": "FNF 0.8.4 Windows",
-  "mod": "kage-sumi 1.3.0",
+  "mod": "kage-sumi 1.6.0",
   "registration": [
     "Song(kage)",
     "Level(kage)",
@@ -9,7 +9,35 @@
     "KageLastStopStage",
     "EnergizeDynamoStage"
   ],
+  "opening_test": {
+    "mode": "Freeplay",
+    "difficulty": "nightmare",
+    "log": "analysis/kage-v16-native.log",
+    "first_three_visits": ["completed", "completed", "skipped"],
+    "skip_prompt": "Skip [ Z ]",
+    "observed": [
+      "The uppercut filled the screen. Boyfriend pointed and laughed, Sumi looked up, and the camera cut to his red eyes.",
+      "The HUD returned and the first notes appeared after the first viewing.",
+      "The second viewing ended with a return to Freeplay before the music.",
+      "The song and camera events started after the third opening was skipped."
+    ],
+    "simulated": {
+      "method": "Ran the stage control functions with HScript types removed and stand-ins for engine objects.",
+      "cases": 120,
+      "fps": [24, 60, 144],
+      "skip_seconds": [0.3, 1.92, 3.8, 5.45, 7.44, 8.66, 9.52, 10.58, 11.4],
+      "checks": ["early input guard", "watch through", "skip", "HUD and camera reset", "sound cleanup", "missing audio", "reduced effects", "single countdown", "retry bypass"],
+      "separate_editor_bypass_check": true
+    }
+  },
+  "compared_with_1.5": {
+    "identical_charts_song_metadata_and_drop_cues": true,
+    "installed_files_matched_package": 124,
+    "new_files": 12,
+    "changed_files": ["CREDITS.md", "_polymod_meta.json", "data/stages/last-stop.json", "scripts/stages/last-stop.hxc"]
+  },
   "editor": {
+    "mod": "kage-sumi 1.5.0",
     "file": "dist/kage.fnfc",
     "difficulties_listed": [
       "easy",
@@ -25,16 +53,32 @@
     "returned_to_editor": true,
     "bot_play_restored_to_off": true,
     "observed": [
-      "All three performers changed outfits together across six settings",
-      "Observed the first brushstroke from sunset to neon and the shrine to grove transition",
-      "Boyfriend and Sumi showed separate attack and follow-through poses during the volcanic finale",
-      "Girlfriend cheered on the rooftop and swayed during the verses",
-      "The camera pulled back to reveal the group and framed individual singers during the break",
+      "Sampled the opening cut of all five drops on Nightmare.",
+      "The charge framed Sumi between the note lanes at the station. The camera pulled back to reveal the group.",
+      "Colored rays and a white ring expanded behind Sumi as the new settings appeared. The HUD remained in front.",
+      "The last charge and volcanic burst played after the short gap following the fourth drop.",
       "Sampled gameplay at 60 to 61 FPS",
       "All 110 focus events ran through the last bar"
     ],
-    "log": "analysis/kage-v13-native.log",
+    "log": "analysis/kage-v15-native.log",
     "stderr_empty": true
+  },
+  "compared_with_1.4": {
+    "both_note_rows_identical_on_all_difficulties": true,
+    "audio_metadata_scroll_speeds_and_drop_cues_identical": true,
+    "changed_events_per_variation": {"FocusCamera": 15, "ZoomCamera": 15},
+    "charge_lead_beats": 2,
+    "pullback_beats": 0.5,
+    "shockwave_beats": 1,
+    "installed_files_matched_package": 112
+  },
+  "compared_with_1.3": {
+    "identical_audio_charts_metadata_and_drop_cues": true,
+    "installed_files_matched_package": 110,
+    "drops": 5,
+    "cuts_including_drop_starts": 112,
+    "station_returns": 5,
+    "charge_starts_seconds": [13.599, 34.656, 62.733, 90.809, 106.602]
   },
   "compared_with_1.2": {
     "same_ogg_bytes": true,
@@ -52,7 +96,8 @@
     "v1.1": {"distinct_times": 263, "median_ms": 1.83, "p95_ms": 5.2}
   },
   "limits": [
-    "Only Nightmare ran end to end in the 1.3 editor test. Bot Play does not test manual input or misses.",
+    "The 1.6 native test covers the Freeplay opening and handoff. Retry and chart preview bypass were simulated. Story Mode was not separately exercised.",
+    "Only Nightmare ran end to end in the 1.5 editor test. Bot Play does not test manual input or misses.",
     "The five charts were checked numerically. These tests do not measure perceived timing.",
     "Reduced effects were checked in code. The native run used the existing Flashing Lights setting."
   ]

@@ -183,9 +183,85 @@ def motion_graphics():
     save(sky, root + "weather.png")
 
 
+def flight_graphics():
+    """White light masks. The stage supplies both colors from the active world."""
+    root = "images/stages/last-stop-fx/"
+    halo = Image.new("RGBA", (720, 720))
+    pen = ImageDraw.Draw(halo)
+    for r in range(359, 0, -1):
+        intensity = min(1, (360 - r) / 205)
+        strength = intensity * intensity * (3 - 2 * intensity)
+        pen.ellipse((360-r, 360-r, 360+r, 360+r), fill=(255, 255, 255, round(244 * strength)))
+    save(halo, root + "halo.png")
+
+    # Three tapered brush strokes, each with a four-point star at its tip.
+    # A second instance projects the same glyph onto the ground under Sumi.
+    seal = Image.new("RGBA", (600, 600))
+    pen = ImageDraw.Draw(seal)
+    for third in range(3):
+        def polar(degrees, radius):
+            angle = tau * (third / 3 + degrees / 360)
+            return (300 + radius * cos(angle), 300 + radius * sin(angle))
+
+        for r, start, span, width in [(245, 4, 101, 9), (227, 16, 62, 4), (257, 77, 29, 3)]:
+            pen.polygon([polar(start + t * span / 50, r) for t in range(51)] +
+                        [polar(start + t * span / 50, r - width * t / 50) for t in range(50, -1, -1)],
+                        fill="white")
+        pen.polygon([polar(113 + a, r) for a, r in (
+            (0, 282), (1.3, 252), (5, 245), (1.3, 238), (0, 208), (-1.3, 238), (-5, 245), (-1.3, 252))],
+            fill="white")
+        for a in range(20, 72, 6):
+            pen.line((polar(a, 253), polar(a, 266 if a % 12 == 2 else 260)), fill="white", width=3)
+    save(seal, root + "seal.png")
+
+    spark = Image.new("RGBA", (32, 96))
+    pen = ImageDraw.Draw(spark)
+    pen.polygon([(16, 0), (21, 44), (31, 56), (21, 65), (16, 95), (11, 65), (1, 56), (11, 44)],
+                fill=(255, 255, 255, 100))
+    pen.polygon([(16, 15), (22, 56), (16, 83), (10, 56)], fill="white")
+    save(spark, root + "spark.png")
+
+
+def drop_graphics():
+    """Concentric light and brush strokes, scaled separately on the downbeat."""
+    root = "images/stages/last-stop-fx/"
+    wave = Image.new("RGBA", (768, 768))
+    pen = ImageDraw.Draw(wave)
+    # Bright narrow leading edge and a longer, translucent inner wake.
+    for r in range(321, 188, -1):
+        distance = abs(r - 280)
+        glow = max(0, 1 - distance / (90 if r < 280 else 41))
+        alpha = min(255, round(153 * glow**2 + 192 * max(0, 1 - distance / 5)))
+        pen.ellipse((384-r, 384-r, 384+r, 384+r), fill=(255, 255, 255, alpha))
+    save(wave, root + "shockwave.png")
+
+    rays = Image.new("RGBA", (768, 768))
+    pen = ImageDraw.Draw(rays)
+
+    def polar(degrees, radius):
+        angle = degrees * tau / 360
+        return (384 + radius * cos(angle), 384 + radius * sin(angle))
+
+    # Uneven points and detached slivers extend beyond the circular front.
+    for i in range(16):
+        angle = 22.5 * i + (i * 13 % 9)
+        tip = 371 - (i * 19 % 62)
+        pen.polygon([polar(angle - 3, 186), polar(angle - 1, 268),
+                     polar(angle, tip), polar(angle + 1.6, 251),
+                     polar(angle + 5, 226), polar(angle + 1, 235)], fill="white")
+        pen.polygon([polar(angle + 4, 277), polar(angle + 6, tip - 13),
+                     polar(angle + 7, 295)], fill="white")
+        pen.polygon([polar(angle + 9 + k, 270 - k) for k in range(10)] +
+                    [polar(angle + 9 + k, 263 - .25 * k) for k in reversed(range(10))],
+                    fill=(255, 255, 255, 192))
+    save(rays, root + "rays.png")
+
+
 def scenery():
     speakers()
     motion_graphics()
+    flight_graphics()
+    drop_graphics()
     def prop(image, name):
         save(image, "images/stages/last-stop-fx/" + name + ".png")
 

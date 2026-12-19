@@ -16,6 +16,11 @@ from build_kage import ROOT, MOD, OGG, SOURCE, SONG, DIST
 
 RATE = 44100
 LEVELS = ("easy", "normal", "hard", "erect", "nightmare")
+# Freeze both sides of the 1.4 score independently of the camera event list.
+NOTES_V14 = {
+    "": "23993765f3acc0cfc1999679b563b877f28520a0ab1c231f99d8d4ba08f8ef3b",
+    "-erect": "2295ff3137ad4b40fffc82111ef0c8408b23a3bf011e3d3a078f6daa301e9710",
+}
 # SHA-256 of each 1.2 player row, including exact timestamps, lanes and holds.
 PLAYER_V12 = {
     "easy": "36521382ca67759ebdb8b5ff062e8f1bca8c4d8fce1e3128ceb9cb732c4055f3",
@@ -30,9 +35,9 @@ def read(path):
     return json.loads((MOD / path).read_text(encoding="utf-8"))
 
 
-def decode(path):
+def decode(path, channels=1):
     return np.frombuffer(subprocess.check_output([
-        "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ac", "1",
+        "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ac", str(channels),
         "-ar", str(RATE), "-f", "f32le", "-"
     ]), dtype="<f4")
 
@@ -113,6 +118,82 @@ def check_cast(props):
             assert not ink[~seen].any()
 
 
+def check_flight(props):
+    for z, name in enumerate(("shockwave", "rays", "echo"), 94):
+        p = props[name]
+        assert p["zIndex"] == z and p["alpha"] == 0 and p["scroll"] == [1, 1]
+        assert p["position"] == [-79, 128]
+        with Image.open(MOD / "images" / (p["assetPath"] + ".png")) as sprite:
+            assert sprite.size == (768, 768) and sprite.mode == "RGBA"
+            alpha = np.asarray(sprite.getchannel("A"))
+            assert alpha.max() == 255 and not alpha[279:489, 279:489].any()
+            assert not (alpha[0].any() or alpha[-1].any() or alpha[:, 0].any() or alpha[:, -1].any())
+    for name in ["halo", "orbit", "seal", *(f"spark{i}" for i in range(12))]:
+        assert props[name]["alpha"] == 0 and props[name]["zIndex"] < 98
+    for i, world in enumerate(("station", "neon", "tide", "grove", "frost", "ember")):
+        for part, z, scale in (("mask", 203, .63), ("body", 204, .76)):
+            prop = props[f"{part}{i}"]
+            assert prop["zIndex"] == z and prop["alpha"] == 0
+            assert prop["scale"] == [scale, scale]
+            assert prop["assetPath"] == f"characters/float-{world}"
+            assert prop["animations"][0]["prefix"] == "pose"
+        path = MOD / "images" / prop["assetPath"]
+        atlas = ET.parse(path.with_suffix(".xml")).getroot()
+        assert atlas.get("imagePath") == path.name + ".png" and len(atlas) == 6
+        with Image.open(path.with_suffix(".png")) as sheet:
+            assert sheet.mode == "RGBA" and sheet.size == (1536, 1024)
+            ink = np.asarray(sheet.getchannel("A")) >= 128
+        covered = np.zeros_like(ink)
+        for j, frame in enumerate(atlas):
+            assert frame.get("name") == f"pose{j:04d}"
+            assert frame.get("frameWidth") == frame.get("frameHeight") == "1024"
+            x, y, w, h, dx, dy = [int(frame.get(k)) for k in ("x", "y", "width", "height", "frameX", "frameY")]
+            cell = ink[y:y+h, x:x+w]
+            assert cell.shape == (h, w) and .15 < cell.mean() < .7
+            assert not (cell[0].any() or cell[-1].any() or cell[:, 0].any() or cell[:, -1].any())
+            assert cell[512+dy, 512+dx], (world, j, "empty neck pivot")
+            assert not covered[y:y+h, x:x+w].any()
+            covered[y:y+h, x:x+w] = True
+        assert not ink[~covered].any()
+
+
+def check_intro(props):
+    duel = read("data/kage-duel.json")
+    track = decode(MOD / "sounds/kage-duel.ogg", 2).reshape(-1, 2)
+    assert len(track) == round(duel["duration"] * RATE)
+    assert np.isfinite(track).all() and .5 < np.max(np.abs(track)) < 1
+    for role in ("sumi", "bf"):
+        keys = duel[role]
+        assert keys[0]["t"] == 0 and keys[-1]["t"] < duel["duration"]
+        assert set(k["frame"] for k in keys) == set(range(12))
+        assert min(np.diff([k["t"] for k in keys])) > 0
+        assert all(k["height"] >= 0 and 0 < k["x"] < 1400 for k in keys)
+    for shot in duel["shots"]:
+        assert 0 <= shot["t"] + shot["duration"] <= duel["duration"]
+    for name, p in props.items():
+        if not name.startswith("duel"):
+            continue
+        assert p["alpha"] == 0 and p["zIndex"] > 101
+        path = MOD / "images" / p["assetPath"]
+        if name.startswith("duelCard"):
+            with Image.open(path.with_suffix(".png")) as card:
+                assert abs(card.width/card.height - 16/9) < .01
+        if not name.startswith("duelActor"):
+            continue
+        atlas = ET.parse(path.with_suffix(".xml")).getroot()
+        assert atlas.get("imagePath") == path.name + ".png" and len(atlas) == 6
+        with Image.open(path.with_suffix(".png")) as sheet:
+            assert sheet.mode == "RGBA" and sheet.size == (1536, 1024)
+            ink = np.asarray(sheet.getchannel("A")) >= 128
+        for i, frame in enumerate(atlas):
+            assert frame.get("name") == f"pose{i:04d}"
+            x, y, w, h, dy = [int(frame.get(k)) for k in ("x", "y", "width", "height", "frameY")]
+            cell = ink[y:y+h, x:x+w]
+            assert cell.shape == (h, w) and .15 < cell.mean() < .75
+            assert not (cell[0].any() or cell[-1].any() or cell[:, 0].any() or cell[:, -1].any())
+            assert np.where(cell)[0].max() + 1 - dy == 540
+
+
 def assets():
     level = read("data/levels/kage.json")
     assert level["visible"] and level["songs"] == ["kage"]
@@ -121,6 +202,8 @@ def assets():
     assert set(stage["characters"]) == {"bf", "gf", "dad"}
     props = {p["name"]: p for p in stage["props"]}
     check_cast(props)
+    check_flight(props)
+    check_intro(props)
     assert len(props) == len(stage["props"])
     assert props["outfit0"]["assetPath"] == "characters/sumi-fox"
     assert len([n for n in props if n.startswith("weather")]) == 42
@@ -130,7 +213,7 @@ def assets():
     for prop in stage["props"]:
         if prop["name"].startswith("outfit"):
             assert prop["zIndex"] == 201 and prop["alpha"] == 0
-        elif not prop["name"].startswith(("player", "dancer", "reply", "release")):
+        elif not prop["name"].startswith(("player", "dancer", "reply", "release", "mask", "body", "duel")):
             assert prop["zIndex"] < 100
         if not prop["assetPath"].startswith("#"):
             assert (MOD / "images" / (prop["assetPath"] + ".png")).is_file()
@@ -188,6 +271,10 @@ def check_drops(counts, bpm):
     timeline = read("data/kage-drops.json")
     drops = timeline["drops"]
     assert timeline["bpm"] == bpm and len(drops) == 5
+    assert sum(len(d["cuts"]) for d in drops) == 112
+    period = 60000 / bpm
+    for current, following in zip(drops, drops[1:]):
+        assert current["end"] + 1.16 * period < following["start"] - 2 * period
     inside = set()
     for i, (start, drop) in enumerate(zip((8, 20, 36, 52, 61), drops)):
         def ms(bar, step=0):
@@ -213,7 +300,17 @@ def check_camera(events):
     shots = [e for e in events if e["e"] == "FocusCamera"]
     zooms = [e for e in events if e["e"] == "ZoomCamera"]
     assert len(shots) == len(zooms)
-    step_ms = 15000 / read("data/kage-drops.json")["bpm"]
+    timeline = read("data/kage-drops.json")
+    step_ms = 15000 / timeline["bpm"]
+    for drop in timeline["drops"]:
+        i = next(i for i, shot in enumerate(shots) if shot["t"] == drop["start"])
+        charge, release = shots[i-1], shots[i]
+        assert abs(charge["t"] + 8 * step_ms - drop["start"]) < .002
+        assert charge["v"]["char"] == -1 and charge["v"]["duration"] == 7
+        assert abs(charge["v"]["x"] - 305) <= 25 and abs(charge["v"]["y"] - 470) <= 10
+        assert 1.2 <= zooms[i-1]["v"]["zoom"] <= 1.26
+        assert release["v"]["x"] == 700 and release["v"]["duration"] == 2
+        assert release["v"]["ease"] == "quadOut" and zooms[i]["v"]["zoom"] == .775
     prior = 0
     for shot, lens in zip(shots, zooms):
         a, b = shot["v"], lens["v"]
@@ -238,6 +335,7 @@ def validate(source, game):
     camera = None
     for suffix, levels in [("", LEVELS[:3]), ("-erect", LEVELS[3:])]:
         chart = read(SONG / f"kage-chart{suffix}.json")
+        assert hashlib.sha256(json.dumps(chart["notes"], sort_keys=True).encode()).hexdigest() == NOTES_V14[suffix]
         if camera is None:
             camera = chart["events"]
             report["camera"] = check_camera(camera)

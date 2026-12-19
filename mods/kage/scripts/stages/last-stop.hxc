@@ -1,5 +1,10 @@
 import flixel.FlxSprite;
 import flixel.math.FlxRect;
+import flixel.text.FlxText;
+import flixel.text.FlxTextBorderStyle;
+import flixel.tweens.FlxEase;
+import funkin.audio.FunkinSound;
+import funkin.play.PlayState;
 import funkin.Assets;
 import funkin.Paths;
 import haxe.Json;
@@ -21,6 +26,21 @@ class KageLastStopStage extends Stage
   var dancers:Array<FlxSprite> = [];
   var replies:Array<FlxSprite> = [];
   var releases:Array<FlxSprite> = [];
+  var masks:Array<FlxSprite> = [];
+  var bodies:Array<FlxSprite> = [];
+  var sparks:Array<FlxSprite> = [];
+  var halo:FlxSprite;
+  var orbit:FlxSprite;
+  var seal:FlxSprite;
+  var shockwave:FlxSprite;
+  var rays:FlxSprite;
+  var echo:FlxSprite;
+  var dropBeat:Float = 2;
+  var shadow:FlxSprite;
+  var lift:Float = 0;
+  var rise:Float = 98;
+  var energy:Float = 0;
+  var nod:Float = 0;
   var leaves:Array<FlxSprite> = [];
   var weather:Array<FlxSprite> = [];
   var beams:Array<FlxSprite> = [];
@@ -43,6 +63,20 @@ class KageLastStopStage extends Stage
   var hitTime:Array<Float> = [-10000.0, -10000.0];
   var holdTime:Array<Float> = [0.0, 0.0];
   var firstFrame = [0, 8, 14, 20, 26, 32];
+  var duel:Dynamic;
+  var duelActors:Array<FlxSprite> = [];
+  var cards:Array<FlxSprite> = [];
+  var bars:Array<FlxSprite> = [];
+  var strike:FlxSprite;
+  var wave:FlxSprite;
+  var light:FlxSprite;
+  var otherShadow:FlxSprite;
+  var skipLabel:FlxText;
+  var duelSound:FunkinSound;
+  var playedIntro:Bool = false;
+  var inIntro:Bool = false;
+  var introTime:Float = 0;
+  var nextShot:Int = 0;
 
   function collect(prefix:String, count:Int):Array<FlxSprite>
   {
@@ -67,6 +101,25 @@ class KageLastStopStage extends Stage
     dancers = collect('dancer', 6);
     replies = collect('reply', 6);
     releases = collect('release', 6);
+    masks = collect('mask', 6);
+    bodies = collect('body', 6);
+    sparks = collect('spark', 12);
+    halo = getNamedProp('halo');
+    orbit = getNamedProp('orbit');
+    seal = getNamedProp('seal');
+    shockwave = getNamedProp('shockwave');
+    rays = getNamedProp('rays');
+    echo = getNamedProp('echo');
+    shadow = getNamedProp('leftShadow');
+    for (i in 0...6)
+    {
+      // Atlas trim places every collar and the base of each mask here.
+      for (part in [masks[i], bodies[i]])
+      {
+        part.origin.set(512, 512);
+        part.offset.set(0, 0);
+      }
+    }
     leaves = collect('maple', 18);
     weather = collect('weather', 42);
     beams = collect('beam', 2);
@@ -86,7 +139,223 @@ class KageLastStopStage extends Stage
     prevTime = -10000;
     hitTime = [-10000.0, -10000.0];
     holdTime = [0.0, 0.0];
-    trace('KAGE 1.3 Last Stop ready');
+    duel = Json.parse(Assets.getText(Paths.json('kage-duel')));
+    duelActors = collect('duelActor', 4);
+    cards = collect('duelCard', 2);
+    bars = collect('duelBar', 2);
+    strike = getNamedProp('duelImpact');
+    wave = getNamedProp('duelRing');
+    light = getNamedProp('duelLight');
+    otherShadow = getNamedProp('rightShadow');
+    playedIntro = false;
+    inIntro = false;
+    trace('KAGE 1.6 Last Stop ready');
+  }
+
+  // Interrupt only the first countdown of a visit, never a retry or editor preview.
+  public override function onCountdownStart(event:CountdownScriptEvent):Void
+  {
+    super.onCountdownStart(event);
+    var play = PlayState.instance;
+    if (playedIntro || play == null || play.isChartingMode || event.eventCanceled) return;
+    playedIntro = true;
+    inIntro = true;
+    event.cancel();
+    play.isInCutscene = true;
+    play.mayPauseGame = false;
+    play.camHUD.visible = false;
+    introTime = 0;
+    nextShot = 0;
+    lastScene = -1;
+    setTheme(0);
+    getDad().visible = false;
+    getBoyfriend().visible = false;
+    getGirlfriend().visible = false;
+    for (card in cards) card.cameras = [play.camCutscene];
+    for (bar in bars) bar.cameras = [play.camCutscene];
+    var button = play.controls.getDialogueNameFromToken("CUTSCENE_ADVANCE", true);
+    skipLabel = new FlxText(760, 680, 490, "Skip [ " + button + " ]", 22);
+    skipLabel.setFormat(Paths.font("vcr.ttf"), 22, 0xFFFFFFFF, "right", FlxTextBorderStyle.OUTLINE, 0xFF090815);
+    skipLabel.scrollFactor.set();
+    skipLabel.zIndex = 420;
+    add(skipLabel);
+    skipLabel.cameras = [play.camCutscene];
+    duelSound = FunkinSound.load(Paths.sound("kage-duel"), 0.88, false, false, true);
+    drawDuel(0);
+    trace('KAGE opening started');
+  }
+
+  function stopDuelSound():Void
+  {
+    if (duelSound != null)
+    {
+      duelSound.stop();
+      duelSound.destroy();
+      duelSound = null;
+    }
+  }
+
+  override function onDestroy(event:ScriptEvent):Void
+  {
+    stopDuelSound();
+    inIntro = false;
+    skipLabel = null;
+    super.onDestroy(event);
+  }
+
+  function finishDuel(skipped:Bool):Void
+  {
+    if (!inIntro) return;
+    inIntro = false;
+    stopDuelSound();
+    for (actor in duelActors) actor.alpha = 0;
+    for (card in cards) card.alpha = 0;
+    for (bar in bars) bar.alpha = 0;
+    for (effect in [strike, wave, light]) effect.alpha = 0;
+    skipLabel.visible = false;
+    shadow.x = 95;
+    shadow.alpha = 1;
+    otherShadow.x = 916;
+    otherShadow.alpha = 1;
+    dusk.alpha = 0.09;
+    lastScene = -1;
+    setTheme(0);
+    perform(0, 0, 0, 1000);
+    var play = PlayState.instance;
+    play.tweenCameraToPosition(700, 540, 0);
+    play.tweenCameraZoom(0.8, 0, true);
+    play.camHUD.visible = true;
+    play.isInCutscene = false;
+    play.mayPauseGame = true;
+    if (skipped) play.justUnpaused = true;
+    trace(skipped ? 'KAGE opening skipped' : 'KAGE opening completed');
+    play.startCountdown();
+  }
+
+  function updateDuel(elapsed:Float):Void
+  {
+    if (introTime > 0.20 && PlayState.instance.controls.CUTSCENE_ADVANCE)
+    {
+      finishDuel(true);
+      return;
+    }
+    // Keep animation in step with the foley, even through a slow frame.
+    // Elapsed time still finishes the scene if audio is unavailable.
+    introTime += elapsed;
+    if (duelSound != null && duelSound.playing && duelSound.time > 0)
+      introTime = Math.max(introTime - elapsed, duelSound.time * 0.001);
+    if (introTime >= duel.duration) finishDuel(false);
+    else drawDuel(introTime);
+  }
+
+  function moveFighter(track:Dynamic, side:Int, t:Float):Void
+  {
+    var n = 0;
+    while (n + 1 < track.length && track[n+1].t <= t) n++;
+    var key = track[n];
+    var next = n + 1 < track.length ? track[n+1] : key;
+    var u = (t - key.t) / Math.max(0.001, next.t - key.t);
+    if (u > 1) u = 1;
+    var k = key.curve == 'linear' ? u : ease(u);
+    if (key.curve == 'in') k = u * u;
+    if (key.curve == 'out') k = 1 - (1 - u) * (1 - u);
+    // Horizontal momentum carries through each arc while gravity reverses
+    // vertical speed at the apex. Rotate the airborne cels around the torso.
+    var arc = key.curve == 'rise' || key.curve == 'fall';
+    var v = key.curve == 'rise' ? 1 - (1 - u) * (1 - u) : (key.curve == 'fall' ? u*u : k);
+    var height = key.height + (next.height - key.height) * v;
+    var x = key.x + (next.x - key.x) * (arc ? u : k);
+    var actor = duelActors[side * 2 + (key.frame >= 6 ? 1 : 0)];
+    actor.animation.frameIndex = key.frame % 6;
+    var scale = side == 0 ? 1.02 : 0.91;
+    var pivot = height > 0 ? 320 : 540;
+    actor.origin.set(300, pivot);
+    actor.scale.set(scale, scale);
+    actor.x = x - 300;
+    actor.y = 870 - height - pivot - (540 - pivot) * scale;
+    var laugh = side == 1 && key.frame == 5;
+    actor.angle = key.angle + (next.angle - key.angle) * k + (laugh ? 3.8 * Math.sin(t*32) : Math.sin(t*6));
+    var floor = side == 0 ? shadow : otherShadow;
+    floor.x = x - (side == 0 ? 210 : 179);
+    floor.alpha = 1 - height / 275;
+    actor.alpha = 1;
+  }
+
+  function closeup(card:FlxSprite, phase:Float, fury:Bool):Void
+  {
+    card.alpha = 0;
+    if (phase < 0 || phase >= 1) return;
+    var motion = Preferences.flashingLights && Preferences.zoomCamera;
+    var push = motion ? (fury ? 0.14 * ease(phase) : 0.08 * Math.pow(1-phase, 4)) : 0;
+    var scale = 1280 / card.frameWidth * (1.025 + push);
+    card.scale.set(scale, scale);
+    card.x = 640 - card.frameWidth/2 + (motion ? 8 * Math.sin(phase*33) * (1-phase) : 0);
+    card.y = 360 - card.frameHeight/2;
+    card.alpha = 1;
+  }
+
+  function collision(t:Float, x:Float, y:Float, size:Float, color:Int):Void
+  {
+    if (t < 0 || t >= 1 || !Preferences.flashingLights) return;
+    var outward = 1 - Math.pow(1-t, 3);
+    var radius = size * (0.18 + outward);
+    strike.setPosition(x - 384, y - 384);
+    wave.setPosition(x - 384, y - 384);
+    strike.scale.set(radius, radius);
+    wave.scale.set(radius * 0.76, radius * 0.76);
+    strike.color = color;
+    wave.color = color;
+    strike.angle = 12 * outward;
+    strike.alpha = 1 - ease(t*1.25);
+    wave.alpha = 1 - ease(t);
+  }
+
+  function drawDuel(t:Float):Void
+  {
+    var play = PlayState.instance;
+    var full = Preferences.flashingLights;
+    while (nextShot < duel.shots.length && t >= duel.shots[nextShot].t)
+    {
+      var shot = duel.shots[nextShot];
+      if (nextShot == 0 || (full && Preferences.zoomCamera))
+      {
+        play.tweenCameraToPosition(shot.x, shot.y, shot.duration, FlxEase.sineInOut);
+        play.tweenCameraZoom(shot.zoom, shot.duration, true, FlxEase.sineInOut);
+      }
+      nextShot++;
+    }
+    var rage = ease((t-6.38)/1.64) * (1-ease((t-9.46)/1.09));
+    var recoil = Math.max(0, 1-Math.abs(t-1.91)/0.2) + Math.max(0, 1-Math.abs(t-9.46)/0.32);
+    var shake = full ? (rage * 3 + recoil * 10) : 0;
+    backdrop(0, 0, 0, -1, true, Math.sin(t*87)*shake, Math.cos(t*62)*shake);
+    atmosphere(0, t*2, 0, rage);
+    dusk.alpha = 0.12 + 0.51 * rage;
+    light.color = 0xffff281b;
+    light.setPosition(-55, 226);
+    light.alpha = rage * (full ? .90 : .47);
+    var glow = 0.68 + 0.62*rage + (full ? Math.sin(t*18)*0.07 : 0);
+    light.scale.set(glow, glow);
+    leds.alpha = 0.5 + 0.44 * rage;
+    dancers[0].animation.frameIndex = (t > 1.8 && t < 2.45) || t > 7.38 ? 5 : (t > 4 && t < 5.38 ? 4 : Math.floor(t * 4) % 4);
+    dancers[0].y = 186 - 5 * Math.abs(Math.sin(t*6));
+    for (actor in duelActors) actor.alpha = 0;
+    outfits[0].alpha = 0;
+    players[0].alpha = 0;
+    if (t < 10.54) moveFighter(duel.sumi, 0, t);
+    else sing(0, 0, 0, 0, t*2);
+    if (t < 10.72) moveFighter(duel.bf, 1, t);
+    else sing(1, 0, 0, 0, t*2);
+    strike.alpha = 0;
+    wave.alpha = 0;
+    collision((t-1.91)/.31, 861, 638, .83, 0xffffcd4a);
+    collision((t-4.81)/.26, 330, 854, .58, 0xffffb965);
+    collision((t-9.46)/.72, 305, 581, 3.24, 0xffff4826);
+    closeup(cards[0], (t-3.46)/.65, false);
+    closeup(cards[1], (t-8.04)/1.42, true);
+    var matte = 1 - ease((t-10.82)/.72);
+    bars[0].alpha = matte;
+    bars[1].alpha = matte;
+    skipLabel.alpha = matte;
   }
 
   override function onNoteHit(event:HitNoteScriptEvent):Void
@@ -149,6 +418,8 @@ class KageLastStopStage extends Stage
     for (i in 0...6)
     {
       outfits[i].alpha = 0;
+      masks[i].alpha = 0;
+      bodies[i].alpha = 0;
       players[i].alpha = 0;
       replies[i].alpha = 0;
       releases[i].alpha = 0;
@@ -166,7 +437,130 @@ class KageLastStopStage extends Stage
       flake.color = sky[index];
     }
     leds.color = lights[index];
+    halo.color = lights[index];
+    orbit.color = sky[index];
+    seal.color = sky[index];
+    shockwave.color = lights[index];
+    rays.color = sky[index];
+    for (i in 0...sparks.length) sparks[i].color = i % 2 == 0 ? sky[index] : lights[index];
     lastScene = index;
+  }
+
+  function ease(t:Float):Float
+  {
+    var u = Math.max(0, Math.min(1, t));
+    return u * u * (3 - 2 * u);
+  }
+
+  // Time relative to the actual brush stroke, including syncopated cuts.
+  // Wind up, snap down on the change, then follow through and settle.
+  function accent(t:Float):Float
+  {
+    if (t <= -0.22 || t >= 0.62) return 0;
+    return -0.23 * ease((t + 0.22) / 0.12) + 1.23 * ease((t + 0.10) / 0.18)
+           - 1.16 * ease((t - 0.08) / 0.32) + 0.16 * ease((t - 0.40) / 0.22);
+  }
+
+  function flight(drop:Dynamic, time:Float, period:Float):Void
+  {
+    var fromStart = (time - drop.start) / period;
+    var fromEnd = (time - drop.end) / period;
+    if (fromStart <= -2 || fromEnd >= 1.16) return;
+    dropBeat = fromStart;
+    // The light leads takeoff and lingers just past touchdown.
+    energy = ease((fromStart + 2) / 1.52) * (1 - ease((fromEnd + 0.04) / 1.2));
+    lift = ease((fromStart + 1.68) / 1.68) * (1 - ease((fromEnd + 0.24) / 1.12));
+    nod = accent(fromEnd);
+    for (t in drop.cuts)
+    {
+      if (t > time + period * 0.22) break;
+      nod += accent((time - t) / period);
+    }
+  }
+
+  // Only the opening cut releases the stored light. Sample the conductor
+  // directly so a pause, seek or restart cannot leave a delayed burst.
+  function burst():Void
+  {
+    if (!Preferences.flashingLights || dropBeat < 0 || dropBeat >= 1)
+    {
+      shockwave.alpha = 0;
+      rays.alpha = 0;
+      echo.alpha = 0;
+      return;
+    }
+    var t = dropBeat;
+    var expansion = 1 - Math.pow(1 - t, 3);
+    var radius = 0.72 + 2.56 * expansion;
+    var fade = 1 - ease((t - 0.18) / 0.82);
+    shockwave.scale.set(radius, radius);
+    shockwave.alpha = fade;
+    rays.scale.set(radius, radius);
+    rays.angle = 12 * expansion;
+    rays.alpha = 0.95 * (1 - ease((t - 0.12) / 0.68));
+    var inner = 0.66 + 1.58 * (1 - (1 - t) * (1 - t));
+    echo.scale.set(inner, inner);
+    echo.alpha = 0.76 * fade;
+  }
+
+  function illuminate(beat:Float):Void
+  {
+    var full = Preferences.flashingLights;
+    var pulse = full ? Math.max(0, nod) : 0;
+    var gather = full && dropBeat < 0 ? ease((dropBeat + 0.75) / 0.75) : 0;
+    var release = full && dropBeat >= 0 ? 1 - ease(dropBeat / 0.85) : 0;
+    var strength = energy * (full ? 1 : 0.42);
+    var scale = 0.76 + 0.24 * lift + 0.08 * pulse - 0.13 * gather;
+    shadow.scale.set(1 - 0.38 * lift, 1 - 0.34 * lift);
+    shadow.alpha = 1 - 0.58 * lift;
+    halo.alpha = strength * Math.min(1, 0.77 + 0.19 * pulse + 0.22 * (gather + release));
+    orbit.alpha = strength * (0.78 + 0.20 * pulse);
+    seal.alpha = strength * 0.9;
+    halo.y = 256 - lift * (rise + 6);
+    orbit.y = halo.y + 60;
+    var glow = scale + 0.46 * release;
+    halo.scale.set(glow, glow);
+    orbit.scale.set(scale, scale);
+    orbit.angle = full ? -beat * 18 : 0;
+    seal.scale.set(scale, 0.155 * scale);
+    for (i in 0...sparks.length)
+    {
+      var spark = sparks[i];
+      spark.alpha = 0;
+      if (!full || energy <= 0) continue;
+      var phase = (i * 0.39 + beat * (0.24 + i % 3 * 0.045)) % 1;
+      var side = i % 2 == 0 ? 1 : -1;
+      var drift = 129 + (i % 5) * 24 + 24 * Math.sin(i + phase * 7);
+      spark.x = 289 + side * drift * (scale - 0.18 * gather);
+      spark.y = 802 - phase * (450 + 190 * lift);
+      var size = 0.4 + (i % 4) * 0.1;
+      spark.scale.set(size, size + pulse * 0.22);
+      spark.alpha = strength * Math.sin(phase * Math.PI);
+    }
+  }
+
+  function hover(index:Int, frame:Int, beat:Float, age:Float, punch:Float, lean:Int):Void
+  {
+    var body = bodies[index];
+    var mask = masks[index];
+    var gesture = frame >= 1 && frame <= 4 && age < Math.max(175, holdTime[0]);
+    body.animation.frameIndex = gesture ? frame + 1 : 1;
+    mask.animation.frameIndex = 0;
+    var swing = Math.sin(beat * Math.PI);
+    var bounce = Math.cos(beat * 2 * Math.PI);
+    var hit = frame == 3 ? -1 : (frame == 2 ? 1 : 0);
+    var dip = nod * (Preferences.flashingLights ? 1 : 0.5);
+    // Both sprites rotate around the scarf. The neck leads the torso.
+    var x = 305 + lift * (7 * swing + 9 * lean * punch);
+    var y = 568 - lift * (rise - 7 * swing - 4 * bounce - 7 * dip - 9 * hit * punch);
+    body.alpha = 1;
+    body.x = x - 512;
+    body.y = y - 512;
+    body.angle = 2.4 * swing + 3.4 * lean * punch + 2 * dip;
+    mask.alpha = 1;
+    mask.x = body.x - 6 + 4 * lean * punch;
+    mask.y = body.y - 3 + 9 * dip + 2 * bounce;
+    mask.angle = body.angle - 4 + 14 * dip + 5 * hit * punch + 1.8 * bounce;
   }
 
   // The actual characters still judge notes, hold and miss. Contact gets
@@ -200,6 +594,17 @@ class KageLastStopStage extends Stage
     actor.x = (side == 0 ? 5 : 825) + lean * 6 * punch;
     var hop = Math.sin(Math.PI * phase) * (singing ? 3 : 7);
     actor.y = (side == 0 ? (relax ? 336 : 342) : 378) - hop - (frame == 3 ? 13 : 3) * punch;
+    if (side == 0)
+    {
+      masks[index].alpha = 0;
+      bodies[index].alpha = 0;
+      if (lift > 0.08)
+      {
+        actor.alpha = 0;
+        hover(index, frame, beat, age, punch, lean);
+      }
+      else actor.y -= rise * lift;
+    }
     var blast = Math.min(1, age / 300);
     var radius = 0.49 + 0.69 * (1 - Math.pow(1 - blast, 2));
     ripples[side].scale.set(radius, radius);
@@ -315,6 +720,11 @@ class KageLastStopStage extends Stage
   {
     super.onUpdate(event);
     if (moon == null || train == null || timeline == null) return;
+    if (inIntro)
+    {
+      updateDuel(event.elapsed);
+      return;
+    }
     var time = Math.max(0, Conductor.instance.songPosition);
     if (time < prevTime - 100)
     {
@@ -324,6 +734,11 @@ class KageLastStopStage extends Stage
     }
     prevTime = time;
     var beat = time * timeline.bpm / 60000;
+    var period = 60000 / timeline.bpm;
+    lift = 0;
+    dropBeat = 2;
+    energy = 0;
+    nod = 0;
     var bar = (beat - 1) / 4;
     var scene = 0;
     var age = 1000.0;
@@ -336,6 +751,7 @@ class KageLastStopStage extends Stage
     var forward = true;
     for (drop in timeline.drops)
     {
+      flight(drop, time, period);
       if (time < drop.start)
         buildup = Math.max(buildup, 1 - (drop.start - time) / 850);
       if (time < drop.start - 80 || time >= drop.end + 80) continue;
@@ -382,6 +798,8 @@ class KageLastStopStage extends Stage
     }
     var impact = Math.pow(Math.max(0, 1 - age / 165), 2);
     setTheme(scene);
+    illuminate(beat);
+    burst();
     backdrop(scene, previous, next, progress, forward, direction * 7 * impact * Math.cos(age * .071),
              5 * impact * Math.cos(age * .054));
     perform(scene, time, beat, entrance);

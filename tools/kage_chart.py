@@ -171,15 +171,15 @@ def events():
         shot(start + 5, 0, 700 + sign*85, 555, .85, 12)
         shot(start + 6, 0, 700 - sign*70, 542, .83, 12)
 
-    # Pull in before each downbeat. Release wide on the drop. The pan changes
-    # every two bars while shorter pushes underline the fills and final kicks.
+    # Charge starts two beats before each cut. Frame Sumi between the two
+    # note lanes, hold for a sixteenth, then pull wide with the shockwave.
     for number, (start, end, _, _) in enumerate(DROPS):
         side = 1 if number % 2 else -1
         bop(start - 1, 1, .7)
-        shot(start - 1, 0, 700, 520, .93, 10)
-        shot(start - 1, 10, 700, 506, 1.005, 6, "quadIn")
+        shot(start - 1, 0, 700, 535, .89, 8)
+        shot(start - 1, 8, 323, 468, 1.245, 7)
         bop(start, 2, .85)
-        shot(start, 0, 700, 532, .775, 3, "expoOut")
+        shot(start, 0, 700, 532, .775, 2, "quadOut")
         shot(start, 4, 700 + side*83, 553, .853, 18)
         shot(start + 1, 8, 700 + side*123, 559, .91, 6)
         shot(start + 2, 0, 700, 535, .795, 5, "quadOut")
